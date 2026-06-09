@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Laporan Penggajian — Sistem Penggajian</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link rel="stylesheet" href="../css/components.css"/>
+</head>
+<body>
+<div class="app-wrapper" id="app"></div>
+<div class="toast-container" id="toast-container"></div>
+
+<!-- Modal Kirim Laporan ke Direktur (msg 47: kirimLaporan) -->
+<div class="modal" id="modal-kirim">
+  <div class="modal-backdrop" onclick="closeModal('modal-kirim')"></div>
+  <div class="modal-box" style="max-width:440px">
+    <div class="modal-header">
+      <h3 class="modal-title">📤 Kirim Laporan ke Direktur</h3>
+      <div class="modal-close" onclick="closeModal('modal-kirim')">✕</div>
+    </div>
+    <div class="modal-body">
+      <p style="color:#6B7280;font-size:13px;margin-bottom:16px">Laporan penggajian akan dikirim ke Direktur untuk direview dan disetujui.</p>
+      <div class="form-group">
+        <label class="form-label">Periode</label>
+        <select class="form-control"><option>Mei 2025</option><option>April 2025</option></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Catatan (opsional)</label>
+        <textarea class="form-control" rows="3" placeholder="Tambahkan catatan untuk Direktur..."></textarea>
+      </div>
+      <div style="background:#F0FDF4;border:1px solid #BBF7D0;border-radius:8px;padding:12px;font-size:12px;color:#15803D">
+        ✅ Laporan berisi: 128 karyawan · Total gaji Rp 485.750.000
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-kirim')">Batal</button>
+      <button class="btn btn-primary" onclick="kirimLaporan()">📤 Kirim ke Direktur</button>
+    </div>
+  </div>
+</div>
+
+<script src="../js/layout.js"></script>
+<script>
+// Data konsisten dengan penggajian.html
+const DATA = [
+  {nik:'0012', nama:'Andi Pratama',   jabatan:'Manager',        gaji:'Rp 8.000.000', tunjangan:'Rp 1.506.250', potongan:'Rp 450.000', total:'Rp 9.056.250'},
+  {nik:'0013', nama:'Siti Aisyah',    jabatan:'Staff Keuangan', gaji:'Rp 5.500.000', tunjangan:'Rp 825.000',   potongan:'Rp 337.500', total:'Rp 5.987.500'},
+  {nik:'0014', nama:'Budi Santoso',   jabatan:'Staff Marketing', gaji:'Rp 4.800.000', tunjangan:'Rp 840.000',   potongan:'Rp 390.000', total:'Rp 5.250.000'},
+  {nik:'0015', nama:'Dewi Lestari',   jabatan:'Staff HRD',      gaji:'Rp 5.000.000', tunjangan:'Rp 750.000',   potongan:'Rp 475.000', total:'Rp 5.275.000'},
+];
+
+// msg 35: generateLaporan() — rekap data penggajian
+function generateLaporan() {
+  showToast('📊 Memuat laporan dari Data Penggajian...', 'info');
+  setTimeout(() => showToast('✅ Laporan berhasil di-generate', 'success'), 800);
+}
+
+// msg 47: kirimLaporan() ke Data Laporan → Direktur dapat lihat
+function kirimLaporan() {
+  closeModal('modal-kirim');
+  showToast('📤 Laporan berhasil dikirim ke Direktur', 'success');
+}
+
+// msg 39: cetakLaporan()
+function cetakLaporan() {
+  showToast('🖨️ Mencetak laporan...', 'info');
+  setTimeout(() => window.print(), 500);
+}
+
+document.getElementById('app').innerHTML = renderSidebar('laporan.html','../') + `
+<div class="main-content">
+  ${renderHeader('Laporan Penggajian')}
+  <div class="page-content">
+    <div class="page-header">
+      <div><h1 class="page-title">Laporan Penggajian</h1><p class="page-subtitle">Generate & kirim rekap laporan penggajian bulanan ke Direktur</p></div>
+      <div class="flex gap-2">
+        <select class="form-control" style="width:auto"><option>Mei 2025</option><option>April 2025</option></select>
+        <select class="form-control" style="width:auto"><option>Semua Departemen</option><option>Manajemen</option><option>Keuangan</option></select>
+        <button class="btn btn-secondary" onclick="showToast('Mengunduh Excel...','info')">📊 Export Excel</button>
+        <button class="btn btn-secondary" onclick="cetakLaporan()">🖨️ Cetak PDF</button>
+        <button class="btn btn-primary" onclick="openModal('modal-kirim')">📤 Kirim ke Direktur</button>
+      </div>
+    </div>
+
+    <!-- Summary cards -->
+    <div class="stats-grid" style="margin-bottom:20px">
+      <div class="stat-card">
+        <div class="stat-icon blue">👥</div>
+        <div class="stat-info"><div class="stat-value">128</div><div class="stat-label">Total Karyawan</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green">💰</div>
+        <div class="stat-info"><div class="stat-value" style="font-size:16px">Rp 485.750.000</div><div class="stat-label">Total Gaji Bersih</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon orange">📋</div>
+        <div class="stat-info"><div class="stat-value">Mei 2025</div><div class="stat-label">Periode Laporan</div><div class="stat-change up">▲ Status: Belum Dikirim</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Rekap Penggajian Mei 2025</span>
+        <button class="btn btn-sm btn-secondary" onclick="generateLaporan()">🔄 Generate Ulang</button>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr><th>NIK</th><th>Nama</th><th>Jabatan</th><th>Gaji Pokok</th><th>Tunjangan+Lembur</th><th>Potongan</th><th>Total Gaji Bersih</th></tr>
+          </thead>
+          <tbody>
+            ${DATA.map(d=>`<tr>
+              <td class="text-xs text-muted">${d.nik}</td>
+              <td><div class="emp-row"><div class="emp-avatar">${d.nama[0]}</div>${d.nama}</div></td>
+              <td>${d.jabatan}</td>
+              <td>${d.gaji}</td>
+              <td style="color:var(--accent-green)">${d.tunjangan}</td>
+              <td style="color:var(--accent-red)">${d.potongan}</td>
+              <td style="font-weight:700;color:var(--primary)">${d.total}</td>
+            </tr>`).join('')}
+            <tr style="background:#F9FAFB;font-weight:700">
+              <td colspan="3" style="text-align:right;padding:12px 14px">TOTAL (4 tampil dari 128)</td>
+              <td>Rp 23.300.000</td>
+              <td style="color:var(--accent-green)">Rp 3.921.250</td>
+              <td style="color:var(--accent-red)">Rp 1.652.500</td>
+              <td style="color:var(--primary)">Rp 25.568.750</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pagination">
+        <span class="page-info">Menampilkan 1–4 dari 128 data</span>
+        <button class="page-btn active">1</button><button class="page-btn">2</button>
+      </div>
+    </div>
+  </div>
+</div>`;
+
+const ov=document.getElementById('sidebar-overlay');if(ov)ov.addEventListener('click',()=>{document.getElementById('sidebar').classList.remove('open');ov.classList.remove('show');});
+function showToast(msg,type='info'){const c=document.getElementById('toast-container');const t=document.createElement('div');t.className=`toast ${type}`;t.textContent=msg;c.appendChild(t);setTimeout(()=>t.remove(),3500);}
+function openModal(id){document.getElementById(id).classList.add('show');}
+function closeModal(id){document.getElementById(id).classList.remove('show');}
+</script>
+<script src="../js/main.js"></script>
+</body>
+</html>

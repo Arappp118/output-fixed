@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Penggajian — Sistem Penggajian</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link rel="stylesheet" href="../css/components.css"/>
+</head>
+<body>
+<div class="app-wrapper" id="app"></div>
+<div class="toast-container" id="toast-container"></div>
+
+<!-- Modal Detail Perhitungan Gaji -->
+<div class="modal" id="modal-hitung">
+  <div class="modal-backdrop" onclick="closeModal('modal-hitung')"></div>
+  <div class="modal-box" style="max-width:520px">
+    <div class="modal-header">
+      <h3 class="modal-title">⚙️ Detail Perhitungan Gaji</h3>
+      <div class="modal-close" onclick="closeModal('modal-hitung')">✕</div>
+    </div>
+    <div class="modal-body" id="modal-hitung-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-hitung')">Tutup</button>
+      <button class="btn btn-primary" onclick="simpanGaji()">💾 Simpan & Proses</button>
+    </div>
+  </div>
+</div>
+
+<script src="../js/layout.js"></script>
+<script>
+// ---- Data Repository Simulasi ----
+const DATA_KARYAWAN = [
+  {nik:'0012', nama:'Andi Pratama',    jabatan:'Manager',         gaji_pokok:8000000},
+  {nik:'0013', nama:'Siti Aisyah',     jabatan:'Staff Keuangan',  gaji_pokok:5500000},
+  {nik:'0014', nama:'Budi Santoso',    jabatan:'Staff Marketing',  gaji_pokok:4800000},
+  {nik:'0015', nama:'Dewi Lestari',    jabatan:'Staff HRD',       gaji_pokok:5000000},
+];
+const DATA_ABSENSI = {
+  '0012':{hadir:22, alpha:0}, '0013':{hadir:20, alpha:1},
+  '0014':{hadir:21, alpha:0}, '0015':{hadir:19, alpha:2},
+};
+const DATA_LEMBUR = {
+  '0012':{total_jam:4.5}, '0013':{total_jam:0},
+  '0014':{total_jam:2},   '0015':{total_jam:0},
+};
+const DATA_PINJAMAN = {
+  '0012':{cicilan:250000}, '0013':{cicilan:0},
+  '0014':{cicilan:150000}, '0015':{cicilan:100000},
+};
+
+// ---- hitungGaji() — sesuai diagram msg 22-34 ----
+function hitungGaji(nik) {
+  // msg 29: getDataKaryawan → return gaji_pokok
+  const kar = DATA_KARYAWAN.find(k => k.nik === nik);
+  if (!kar) return null;
+  const gajiPokok = kar.gaji_pokok;
+
+  // msg 23: getRekapAbsensi → return jml_hadir
+  const absensi = DATA_ABSENSI[nik] || {hadir:22, alpha:0};
+  const potonganAlpha = absensi.alpha * (gajiPokok / 22);
+
+  // msg 25: getDataLembur → return total_jam
+  const lembur = DATA_LEMBUR[nik] || {total_jam:0};
+  const upahLembur = lembur.total_jam * (gajiPokok / 173) * 1.5;
+
+  // msg 27: getCicilanPinjaman → return cicilan
+  const pinjaman = DATA_PINJAMAN[nik] || {cicilan:0};
+  const cicilan = pinjaman.cicilan;
+
+  const tunjangan = Math.round(gajiPokok * 0.15);
+  const bpjs = Math.round(gajiPokok * 0.025);
+  const totalPotongan = Math.round(potonganAlpha + bpjs + cicilan);
+  // msg 31: kalkulasiGajiBersih()
+  const gajiBersih = gajiPokok + tunjangan + Math.round(upahLembur) - totalPotongan;
+
+  return {
+    nik, nama: kar.nama, jabatan: kar.jabatan,
+    gajiPokok, tunjangan, upahLembur: Math.round(upahLembur),
+    potonganAlpha: Math.round(potonganAlpha), bpjs, cicilan,
+    totalPotongan, gajiBersih,
+    hadir: absensi.hadir, alpha: absensi.alpha,
+  };
+}
+
+function fmt(n) { return 'Rp ' + Math.round(n).toLocaleString('id-ID'); }
+
+let currentGaji = null;
+
+function prosesGaji(nik) {
+  currentGaji = hitungGaji(nik);
+  if (!currentGaji) return;
+  const g = currentGaji;
+  document.getElementById('modal-hitung-body').innerHTML = `
+    <div style="background:linear-gradient(135deg,#4F46E5,#7C3AED);border-radius:10px;padding:16px;color:#fff;margin-bottom:16px;text-align:center">
+      <div style="font-size:12px;opacity:.8">${g.nama} — ${g.jabatan}</div>
+      <div style="font-size:26px;font-weight:800;margin:4px 0">${fmt(g.gajiBersih)}</div>
+      <div style="font-size:11px;opacity:.7">Gaji Bersih Bulan Ini</div>
+    </div>
+    <table style="width:100%;font-size:13px">
+      <tr><td style="padding:6px 0;color:#6B7280">Gaji Pokok</td><td style="text-align:right;font-weight:600">${fmt(g.gajiPokok)}</td></tr>
+      <tr><td style="padding:6px 0;color:#6B7280">Tunjangan (15%)</td><td style="text-align:right;color:var(--accent-green)">+ ${fmt(g.tunjangan)}</td></tr>
+      <tr><td style="padding:6px 0;color:#6B7280">Upah Lembur (${DATA_LEMBUR[nik]?.total_jam||0} jam)</td><td style="text-align:right;color:var(--accent-green)">+ ${fmt(g.upahLembur)}</td></tr>
+      <tr><td colspan="2"><hr style="margin:8px 0;border-color:#F3F4F6"/></td></tr>
+      <tr><td style="padding:6px 0;color:#6B7280">Potongan Alpha (${g.alpha} hari)</td><td style="text-align:right;color:var(--accent-red)">- ${fmt(g.potonganAlpha)}</td></tr>
+      <tr><td style="padding:6px 0;color:#6B7280">BPJS (2.5%)</td><td style="text-align:right;color:var(--accent-red)">- ${fmt(g.bpjs)}</td></tr>
+      <tr><td style="padding:6px 0;color:#6B7280">Cicilan Pinjaman</td><td style="text-align:right;color:var(--accent-red)">- ${fmt(g.cicilan)}</td></tr>
+      <tr><td colspan="2"><hr style="margin:8px 0;border:2px solid var(--primary)"/></td></tr>
+      <tr><td style="font-weight:700;font-size:14px">Total Gaji Bersih</td><td style="text-align:right;font-weight:800;font-size:15px;color:var(--primary)">${fmt(g.gajiBersih)}</td></tr>
+    </table>`;
+  openModal('modal-hitung');
+}
+
+function simpanGaji() {
+  closeModal('modal-hitung');
+  showToast('✅ Gaji ' + (currentGaji?.nama||'') + ' berhasil diproses & disimpan', 'success');
+  renderTable();
+}
+
+function hitungSemuaGaji() {
+  showToast('⚙️ Menghitung gaji semua karyawan...', 'info');
+  setTimeout(() => showToast('✅ Semua gaji berhasil dihitung & disimpan ke Data Penggajian', 'success'), 1200);
+}
+
+function renderTable() {
+  const tbody = document.getElementById('gaji-tbody');
+  tbody.innerHTML = DATA_KARYAWAN.map(k => {
+    const g = hitungGaji(k.nik);
+    return `<tr class="searchable-row">
+      <td class="text-xs text-muted">${k.nik}</td>
+      <td><div class="emp-row"><div class="emp-avatar">${k.nama[0]}</div>${k.nama}</div></td>
+      <td>${k.jabatan}</td>
+      <td>${fmt(g.gajiPokok)}</td>
+      <td style="color:var(--accent-green)">${fmt(g.tunjangan + g.upahLembur)}</td>
+      <td style="color:var(--accent-red)">${fmt(g.totalPotongan)}</td>
+      <td style="font-weight:700;color:var(--primary)">${fmt(g.gajiBersih)}</td>
+      <td><button class="btn btn-sm btn-primary" onclick="prosesGaji('${k.nik}')">⚙️ Proses</button></td>
+    </tr>`;
+  }).join('');
+}
+
+document.getElementById('app').innerHTML = renderSidebar('penggajian.html','../') + `
+<div class="main-content">
+  ${renderHeader('Penggajian')}
+  <div class="page-content">
+    <div class="page-header">
+      <div><h1 class="page-title">Proses Penggajian</h1><p class="page-subtitle">Kelola & hitung penggajian bulanan karyawan</p></div>
+      <div class="flex gap-2">
+        <select class="form-control" style="width:auto"><option>Mei 2025</option><option>April 2025</option></select>
+        <select class="form-control" style="width:auto"><option>Semua Departemen</option><option>Manajemen</option><option>Keuangan</option></select>
+        <button class="btn btn-primary" onclick="hitungSemuaGaji()">⚙️ Hitung Semua Gaji</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="search-box" style="width:240px"><span class="search-icon">🔍</span><input id="table-search" placeholder="Cari karyawan..."/></div>
+        <span id="row-count" style="font-size:12px;color:#9CA3AF"></span>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead><tr><th>NIK</th><th>Nama</th><th>Jabatan</th><th>Gaji Pokok</th><th>Tunjangan+Lembur</th><th>Potongan</th><th>Total Bersih</th><th>Aksi</th></tr></thead>
+          <tbody id="gaji-tbody"></tbody>
+        </table>
+      </div>
+      <div class="pagination">
+        <span class="page-info">Menampilkan 1–4 dari 128 data</span>
+        <button class="page-btn active">1</button><button class="page-btn">2</button><button class="page-btn">3</button>
+      </div>
+    </div>
+  </div>
+</div>`;
+
+renderTable();
+const ov=document.getElementById('sidebar-overlay');if(ov)ov.addEventListener('click',()=>{document.getElementById('sidebar').classList.remove('open');ov.classList.remove('show');});
+
+function showToast(msg,type='info'){const c=document.getElementById('toast-container');const t=document.createElement('div');t.className=`toast ${type}`;t.textContent=msg;c.appendChild(t);setTimeout(()=>t.remove(),3500);}
+function openModal(id){document.getElementById(id).classList.add('show');}
+function closeModal(id){document.getElementById(id).classList.remove('show');}
+</script>
+<script src="../js/main.js"></script>
+<script>initSearchFilters();</script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Slip Gaji — Sistem Penggajian</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link rel="stylesheet" href="../css/components.css"/>
+</head>
+<body>
+<div class="app-wrapper" id="app"></div>
+<div class="toast-container" id="toast-container"></div>
+
+<!-- Modal Slip Gaji (msg 33: generateSlipGaji → return PDF) -->
+<div class="modal" id="modal-slip">
+  <div class="modal-backdrop" onclick="closeModal('modal-slip')"></div>
+  <div class="modal-box" style="max-width:480px">
+    <div class="modal-header">
+      <h3 class="modal-title">📄 Slip Gaji Karyawan</h3>
+      <div class="modal-close" onclick="closeModal('modal-slip')">✕</div>
+    </div>
+    <div class="modal-body" id="slip-print-area"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-slip')">Tutup</button>
+      <button class="btn btn-primary" onclick="printSlip()">🖨️ Cetak PDF</button>
+    </div>
+  </div>
+</div>
+
+<script src="../js/layout.js"></script>
+<script>
+const KARY = [
+  {nik:'0012', nama:'Andi Pratama',  jabatan:'Manager',        pokok:8000000, tunjangan:1200000, lembur:506250, bpjs:200000, cicilan:250000},
+  {nik:'0013', nama:'Siti Aisyah',   jabatan:'Staff Keuangan', pokok:5500000, tunjangan:825000,  lembur:0,      bpjs:137500, cicilan:0},
+  {nik:'0014', nama:'Budi Santoso',  jabatan:'Staff Marketing', pokok:4800000, tunjangan:720000,  lembur:221538, bpjs:120000, cicilan:150000},
+  {nik:'0015', nama:'Dewi Lestari',  jabatan:'Staff HRD',      pokok:5000000, tunjangan:750000,  lembur:0,      bpjs:125000, cicilan:100000},
+];
+
+function fmt(n){ return 'Rp ' + Math.round(n).toLocaleString('id-ID'); }
+
+// msg 33: generateSlipGaji() → kalkulasiGajiBersih → return PDF
+function generateSlipGaji(nik) {
+  const k = KARY.find(x => x.nik === nik);
+  if (!k) return;
+  const total = k.pokok + k.tunjangan + k.lembur - k.bpjs - k.cicilan;
+  document.getElementById('slip-print-area').innerHTML = `
+    <div style="border:2px solid #4F46E5;border-radius:10px;overflow:hidden">
+      <div style="background:linear-gradient(135deg,#4F46E5,#7C3AED);padding:16px;color:#fff">
+        <div style="font-weight:800;font-size:15px">SLIP GAJI — MEI 2025</div>
+        <div style="font-size:12px;opacity:.8">PT. Sistem Penggajian Indonesia</div>
+      </div>
+      <div style="padding:16px">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px;font-size:12px">
+          <div><span style="color:#9CA3AF">Nama:</span> <strong>${k.nama}</strong></div>
+          <div><span style="color:#9CA3AF">NIK:</span> ${k.nik}</div>
+          <div><span style="color:#9CA3AF">Jabatan:</span> ${k.jabatan}</div>
+          <div><span style="color:#9CA3AF">Periode:</span> Mei 2025</div>
+        </div>
+        <table style="width:100%;font-size:13px">
+          <tr><td style="padding:5px 0;color:#6B7280">Gaji Pokok</td><td style="text-align:right">${fmt(k.pokok)}</td></tr>
+          <tr><td style="padding:5px 0;color:#6B7280">Tunjangan</td><td style="text-align:right;color:var(--accent-green)">+ ${fmt(k.tunjangan)}</td></tr>
+          <tr><td style="padding:5px 0;color:#6B7280">Upah Lembur</td><td style="text-align:right;color:var(--accent-green)">+ ${fmt(k.lembur)}</td></tr>
+          <tr><td colspan="2"><hr style="margin:8px 0;border-color:#F3F4F6"/></td></tr>
+          <tr><td style="padding:5px 0;color:#6B7280">BPJS</td><td style="text-align:right;color:var(--accent-red)">- ${fmt(k.bpjs)}</td></tr>
+          <tr><td style="padding:5px 0;color:#6B7280">Cicilan Pinjaman</td><td style="text-align:right;color:var(--accent-red)">- ${fmt(k.cicilan)}</td></tr>
+          <tr class="total-row">
+            <td style="padding:10px 0;font-weight:800;font-size:14px;border-top:2px solid #4F46E5;color:#4F46E5">GAJI BERSIH</td>
+            <td style="text-align:right;font-weight:800;font-size:14px;border-top:2px solid #4F46E5;color:#4F46E5">${fmt(total)}</td>
+          </tr>
+        </table>
+        <div style="margin-top:12px;padding:8px;background:#F9FAFB;border-radius:6px;font-size:11px;color:#9CA3AF;text-align:center">
+          Slip gaji ini digenerate secara otomatis oleh Sistem Penggajian
+        </div>
+      </div>
+    </div>`;
+  openModal('modal-slip');
+}
+
+const SLIPS = [
+  {period:'Mei 2025'},{period:'April 2025'},{period:'Maret 2025'},
+];
+
+document.getElementById('app').innerHTML = renderSidebar('slip-gaji.html','../') + `
+<div class="main-content">
+  ${renderHeader('Slip Gaji')}
+  <div class="page-content">
+    <div class="page-header">
+      <div><h1 class="page-title">Slip Gaji</h1><p class="page-subtitle">Generate & cetak slip gaji karyawan</p></div>
+      <button class="btn btn-secondary" onclick="showToast('Semua slip dicetak','success')">🖨️ Cetak Semua</button>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Slip Gaji — Mei 2025</span></div>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>NIK</th><th>Nama</th><th>Jabatan</th><th>Total Gaji</th><th>Aksi</th></tr></thead>
+            <tbody>
+              ${KARY.map(k=>{
+                const total = k.pokok + k.tunjangan + k.lembur - k.bpjs - k.cicilan;
+                return `<tr>
+                  <td class="text-xs text-muted">${k.nik}</td>
+                  <td>${k.nama}</td>
+                  <td>${k.jabatan}</td>
+                  <td style="font-weight:700;color:var(--primary)">${fmt(total)}</td>
+                  <td><button class="btn btn-sm btn-primary" onclick="generateSlipGaji('${k.nik}')">📄 Generate Slip</button></td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">Riwayat Periode</span></div>
+        <div style="padding:8px 0">
+          ${SLIPS.map((s,i)=>`
+            <div style="padding:12px 20px;cursor:pointer;border-bottom:1px solid #F3F4F6;display:flex;justify-content:space-between;align-items:center" onclick="showToast('Memuat slip ${s.period}','info')">
+              <div>
+                <div style="font-weight:600;font-size:13px">${s.period}</div>
+                <div style="font-size:11px;color:#9CA3AF">128 Slip Gaji</div>
+              </div>
+              <span class="badge badge-green">✅ Selesai</span>
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>`;
+
+const ov=document.getElementById('sidebar-overlay');if(ov)ov.addEventListener('click',()=>{document.getElementById('sidebar').classList.remove('open');ov.classList.remove('show');});
+function showToast(msg,type='info'){const c=document.getElementById('toast-container');const t=document.createElement('div');t.className=`toast ${type}`;t.textContent=msg;c.appendChild(t);setTimeout(()=>t.remove(),3500);}
+function openModal(id){document.getElementById(id).classList.add('show');}
+function closeModal(id){document.getElementById(id).classList.remove('show');}
+function printSlip(){const slip=document.getElementById('slip-print-area');if(!slip)return;const win=window.open('','_blank');win.document.write(`<html><head><title>Slip Gaji</title><style>body{font-family:sans-serif;padding:32px}table{width:100%;border-collapse:collapse}td{padding:8px 4px}.total-row td{font-weight:700;font-size:15px}</style></head><body>${slip.innerHTML}</body></html>`);win.document.close();win.print();}
+</script>
+<script src="../js/main.js"></script>
+</body>
+</html>

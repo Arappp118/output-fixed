@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Riwayat Gaji — Sistem Penggajian</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link rel="stylesheet" href="../css/components.css"/>
+</head>
+<body>
+<div class="app-wrapper" id="app"></div>
+<div class="toast-container" id="toast-container"></div>
+<script src="../js/layout.js"></script>
+<script>
+// msg 36: getAllGaji() → return semua_data dari Data Penggajian
+const ALL_GAJI = [
+  {bln:'Mei 2025',   total:'Rp 485.750.000', karyawan:128, status:'Diproses'},
+  {bln:'April 2025', total:'Rp 449.200.000', karyawan:126, status:'Diproses'},
+  {bln:'Maret 2025', total:'Rp 451.000.000', karyawan:126, status:'Diproses'},
+  {bln:'Feb 2025',   total:'Rp 420.300.000', karyawan:124, status:'Diproses'},
+  {bln:'Jan 2025',   total:'Rp 380.150.000', karyawan:122, status:'Diproses'},
+  {bln:'Des 2024',   total:'Rp 320.000.000', karyawan:120, status:'Diproses'},
+];
+
+const SK=`<aside class="sidebar" id="sidebar"><div class="sidebar-brand"><div class="brand-icon">💼</div><div class="brand-text"><h2>Sistem Penggajian</h2><span>Karyawan</span></div></div><nav class="sidebar-nav"><a href="dashboard-karyawan.html" class="nav-item"><span class="nav-icon">🏠</span> Dashboard</a><a href="profil-saya.html" class="nav-item"><span class="nav-icon">👤</span> Profil Saya</a><a href="absensi-saya.html" class="nav-item"><span class="nav-icon">📋</span> Absensi Saya</a><a href="lembur-saya.html" class="nav-item"><span class="nav-icon">⏰</span> Lembur Saya</a><a href="pinjaman-saya.html" class="nav-item"><span class="nav-icon">💳</span> Pinjaman</a><a href="slip-gaji-saya.html" class="nav-item"><span class="nav-icon">📄</span> Slip Gaji</a><a href="penggajian-saya.html" class="nav-item active"><span class="nav-icon">💰</span> Data Penggajian</a><a href="pengaturan-akun.html" class="nav-item"><span class="nav-icon">⚙️</span> Pengaturan Akun</a></nav><div class="sidebar-footer"><a href="../login.html" class="nav-item" style="color:rgba(255,255,255,.6)"><span class="nav-icon">🚪</span> Logout</a></div></aside>`;
+
+document.getElementById('app').innerHTML = SK + `
+<div class="main-content">
+  ${renderHeader('Riwayat Gaji','Andi Pratama','Karyawan')}
+  <div class="page-content">
+    <div class="page-header">
+      <div><h1 class="page-title">Riwayat Penggajian</h1><p class="page-subtitle">Seluruh data penggajian dari Data Penggajian</p></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">Semua Data Gaji (getAllGaji)</span></div>
+      <div class="table-wrapper">
+        <table>
+          <thead><tr><th>Periode</th><th>Total Gaji Perusahaan</th><th>Jumlah Karyawan</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody>
+            ${ALL_GAJI.map(g=>`<tr>
+              <td style="font-weight:600">${g.bln}</td>
+              <td style="font-weight:700;color:var(--primary)">${g.total}</td>
+              <td>${g.karyawan} karyawan</td>
+              <td><span class="badge badge-green">✅ ${g.status}</span></td>
+              <td><a href="penggajian-saya.html" class="btn btn-sm btn-secondary">📋 Detail</a></td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>`;
+
+const ov=document.getElementById('sidebar-overlay');if(ov)ov.addEventListener('click',()=>{document.getElementById('sidebar').classList.remove('open');ov.classList.remove('show');});
+function showToast(msg,type='info'){const c=document.getElementById('toast-container');const t=document.createElement('div');t.className=`toast ${type}`;t.textContent=msg;c.appendChild(t);setTimeout(()=>t.remove(),3500);}
+</script>
+<script src="../js/main.js"></script>
+</body>
+</html>

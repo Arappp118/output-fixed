@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard Direktur — Sistem Penggajian</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link rel="stylesheet" href="../css/components.css"/>
+</head>
+<body>
+<div class="app-wrapper" id="app"></div>
+<div class="toast-container" id="toast-container"></div>
+<script src="../js/layout.js"></script>
+<script>
+document.getElementById('app').innerHTML = renderSidebar('dashboard-direktur.html', '../', 'direktur') + `
+<div class="main-content">
+  ${renderHeader('Dashboard', 'Bapak Direktur', 'Direktur')}
+  <div class="page-content">
+
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Dashboard Direktur</h1>
+        <p class="page-subtitle">Selamat datang, Bapak Direktur 👋 — Ringkasan data perusahaan</p>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon blue">👥</div>
+        <div class="stat-info">
+          <div class="stat-value">128</div>
+          <div class="stat-label">Total Karyawan</div>
+          <div class="stat-change up">▲ 4 dari bulan lalu</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green">✅</div>
+        <div class="stat-info">
+          <div class="stat-value">112</div>
+          <div class="stat-label">Hadir Hari Ini</div>
+          <div class="stat-change up">▲ 87.5% dari total karyawan</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon purple">💰</div>
+        <div class="stat-info">
+          <div class="stat-value" style="font-size:16px">Rp 485.750.000</div>
+          <div class="stat-label">Total Gaji Bulan Ini</div>
+          <div class="stat-change up">▲ 8.2% dari bulan lalu</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon orange">📋</div>
+        <div class="stat-info">
+          <div class="stat-value">16</div>
+          <div class="stat-label">Cuti & Izin Bulan Ini</div>
+          <div class="stat-change down">▼ 3 dari bulan lalu</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHART + PENGGAJIAN TERBARU -->
+    <div class="grid-2" style="margin-bottom:20px">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Grafik Total Penggajian (6 Bulan Terakhir)</span>
+          <select class="form-control" style="width:auto;font-size:12px;padding:5px 10px">
+            <option>6 Bulan</option><option>3 Bulan</option><option>1 Tahun</option>
+          </select>
+        </div>
+        <div class="card-body">
+          <div id="dashboard-chart" style="width:100%"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Penggajian Terbaru</span>
+          <a href="penggajian-direktur.html" class="text-sm text-primary-color">Lihat semua →</a>
+        </div>
+        <div class="card-body" style="padding:0">
+          <table>
+            <tbody>
+              ${[
+                ['AP','Andi Pratama','Manager','Rp 8.750.000','Dibayarkan'],
+                ['SA','Siti Aisyah','Staff Keuangan','Rp 6.200.000','Dibayarkan'],
+                ['BS','Budi Santoso','Staff Marketing','Rp 5.450.000','Dibayarkan'],
+                ['DL','Dewi Lestari','Staff HRD','Rp 5.800.000','Dibayarkan'],
+              ].map(([init,name,pos,gaji,status]) => `
+                <tr>
+                  <td>
+                    <div class="emp-row">
+                      <div class="emp-avatar">${init}</div>
+                      <div><div class="emp-name">${name}</div><div class="emp-title">${pos}</div></div>
+                    </div>
+                  </td>
+                  <td class="text-right">
+                    <div style="font-weight:700;color:var(--primary)">${gaji}</div>
+                    <span class="badge badge-green" style="margin-top:4px">${status}</span>
+                  </td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- DISTRIBUSI DEPT + AKSI CEPAT -->
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Distribusi Karyawan per Departemen</span>
+        </div>
+        <div class="card-body">
+          ${[
+            ['Manajemen', 12, 'var(--primary)', '9.4%'],
+            ['Keuangan', 22, 'var(--accent-green)', '17.2%'],
+            ['Marketing', 31, 'var(--accent-orange)', '24.2%'],
+            ['HRD', 15, 'var(--accent-blue)', '11.7%'],
+            ['IT', 18, '#8B5CF6', '14.1%'],
+            ['Operasional', 30, '#EC4899', '23.4%'],
+          ].map(([dept, count, color, pct]) => `
+            <div style="margin-bottom:14px">
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:13px">
+                <span style="font-weight:600">${dept}</span>
+                <span style="color:#6B7280">${count} karyawan (${pct})</span>
+              </div>
+              <div style="background:#F3F4F6;border-radius:6px;height:8px;overflow:hidden">
+                <div style="width:${pct};height:100%;background:${color};border-radius:6px;transition:.4s"></div>
+              </div>
+            </div>`).join('')}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">Aksi Cepat</span></div>
+        <div class="card-body">
+          <div class="quick-actions">
+            ${[
+              ['📋','Laporan Karyawan','laporan-karyawan-direktur.html','blue'],
+              ['💰','Data Penggajian','penggajian-direktur.html','purple'],
+              ['📊','Rekap Absensi','#','green'],
+              ['📁','Export Laporan','#','orange'],
+            ].map(([icon,label,href,color]) => `
+              <a href="${href}" class="quick-action-btn">
+                <div class="qa-icon" style="background:var(--${color==='blue'?'accent-blue':color==='green'?'accent-green':color==='purple'?'primary':color==='orange'?'accent-orange':'primary'});opacity:.15;"></div>
+                <div class="qa-icon" style="position:absolute;font-size:22px">${icon}</div>
+                <div class="qa-label">${label}</div>
+              </a>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>`;
+
+const ov = document.getElementById('sidebar-overlay');
+if (ov) ov.addEventListener('click', () => {
+  document.getElementById('sidebar').classList.remove('open');
+  ov.classList.remove('show');
+});
+</script>
+<script src="../js/main.js"></script>
+</body>
+</html>

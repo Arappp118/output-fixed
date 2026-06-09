@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Data Penggajian — Direktur</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link rel="stylesheet" href="../css/components.css"/>
+  <style>
+    .summary-row { background: linear-gradient(135deg,#4F46E5 0%,#7C3AED 100%); color:#fff; border-radius:12px; padding:20px 24px; margin-bottom:20px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; }
+    .summary-val { font-size:28px; font-weight:800; }
+    .summary-label { font-size:12px; opacity:.8; margin-bottom:4px; }
+    .summary-divider { width:1px; height:50px; background:rgba(255,255,255,.3); }
+    .status-pill { display:inline-flex; align-items:center; gap:4px; padding:3px 10px; border-radius:99px; font-size:11px; font-weight:600; }
+    .pill-green { background:#D1FAE5; color:#065F46; }
+    .pill-yellow { background:#FEF3C7; color:#92400E; }
+    .pill-red { background:#FEE2E2; color:#991B1B; }
+  </style>
+</head>
+<body>
+<div class="app-wrapper" id="app"></div>
+
+<!-- MODAL DETAIL PENGGAJIAN -->
+<div class="modal" id="modal-gaji">
+  <div class="modal-backdrop" onclick="closeModal('modal-gaji')"></div>
+  <div class="modal-box" style="max-width:500px">
+    <div class="modal-header">
+      <h3>Detail Penggajian</h3>
+      <div class="modal-close" onclick="closeModal('modal-gaji')">✕</div>
+    </div>
+    <div class="modal-body" id="modal-gaji-content"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-gaji')">Tutup</button>
+      <button class="btn btn-primary" onclick="showToast('Mencetak slip gaji...','info');closeModal('modal-gaji')">🖨️ Cetak Slip</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toast-container"></div>
+<script src="../js/layout.js"></script>
+<script>
+const DATA_GAJI = [
+  {nik:'0012',nama:'Andi Pratama',dept:'Manajemen',jabatan:'Manager',gajiPokok:8000000,tunjangan:1200000,potonganBPJS:250000,potonganPPh:200000,totalGaji:8750000,status:'Dibayarkan',tglBayar:'31 Mei 2025'},
+  {nik:'0013',nama:'Siti Aisyah',dept:'Keuangan',jabatan:'Staff Keuangan',gajiPokok:5500000,tunjangan:900000,potonganBPJS:165000,potonganPPh:35000,totalGaji:6200000,status:'Dibayarkan',tglBayar:'31 Mei 2025'},
+  {nik:'0014',nama:'Budi Santoso',dept:'Marketing',jabatan:'Staff Marketing',gajiPokok:4800000,tunjangan:800000,potonganBPJS:144000,potonganPPh:6000,totalGaji:5450000,status:'Dibayarkan',tglBayar:'31 Mei 2025'},
+  {nik:'0015',nama:'Dewi Lestari',dept:'HRD',jabatan:'Staff HRD',gajiPokok:5000000,tunjangan:900000,potonganBPJS:150000,potonganPPh:0,totalGaji:5750000,status:'Dibayarkan',tglBayar:'31 Mei 2025'},
+  {nik:'0016',nama:'Rudi Hermawan',dept:'IT',jabatan:'Staff IT',gajiPokok:5300000,tunjangan:850000,potonganBPJS:159000,potonganPPh:0,totalGaji:5991000,status:'Diproses',tglBayar:'—'},
+  {nik:'0017',nama:'Rina Fitriani',dept:'Keuangan',jabatan:'Staff Keuangan',gajiPokok:5200000,tunjangan:900000,potonganBPJS:156000,potonganPPh:0,totalGaji:5944000,status:'Diproses',tglBayar:'—'},
+  {nik:'0018',nama:'Hendra Wijaya',dept:'Marketing',jabatan:'Staff Marketing',gajiPokok:4700000,tunjangan:800000,potonganBPJS:141000,potonganPPh:0,totalGaji:5359000,status:'Ditunda',tglBayar:'—'},
+];
+
+function fmt(n) { return 'Rp ' + n.toLocaleString('id-ID'); }
+
+function showDetail(nik) {
+  const p = DATA_GAJI.find(d => d.nik === nik);
+  if (!p) return;
+  const bersih = p.totalGaji;
+  document.getElementById('modal-gaji-content').innerHTML = `
+    <div style="text-align:center;padding:12px 0 20px">
+      <div class="emp-row" style="justify-content:center;gap:12px">
+        <div class="emp-avatar" style="width:44px;height:44px;font-size:18px">${p.nama[0]}</div>
+        <div style="text-align:left">
+          <div style="font-weight:700;font-size:15px">${p.nama}</div>
+          <div style="font-size:12px;color:#6B7280">${p.jabatan} · ${p.dept}</div>
+        </div>
+      </div>
+    </div>
+    <table style="width:100%">
+      <tbody>
+        ${[
+          ['Gaji Pokok', fmt(p.gajiPokok), '#111827'],
+          ['Tunjangan', fmt(p.tunjangan), 'var(--accent-green)'],
+          ['Potongan BPJS', '- ' + fmt(p.potonganBPJS), '#EF4444'],
+          ['Potongan PPh21', '- ' + fmt(p.potonganPPh), '#EF4444'],
+        ].map(([lbl,val,color]) => `
+          <tr>
+            <td style="padding:8px 4px;font-size:13px;color:#6B7280;border-bottom:1px solid #F3F4F6">${lbl}</td>
+            <td style="padding:8px 4px;font-size:13px;font-weight:600;color:${color};text-align:right;border-bottom:1px solid #F3F4F6">${val}</td>
+          </tr>`).join('')}
+        <tr style="background:#EEF2FF;border-radius:8px">
+          <td style="padding:12px 4px;font-size:15px;font-weight:700;color:var(--primary)">Total Gaji Bersih</td>
+          <td style="padding:12px 4px;font-size:16px;font-weight:800;color:var(--primary);text-align:right">${fmt(bersih)}</td>
+        </tr>
+      </tbody>
+    </table>
+    <div style="margin-top:16px;padding:10px 14px;background:#F9FAFB;border-radius:8px;font-size:12px;color:#6B7280">
+      <strong>Status:</strong> <span class="status-pill ${p.status==='Dibayarkan'?'pill-green':p.status==='Diproses'?'pill-yellow':'pill-red'}">${p.status}</span>
+      &nbsp;|&nbsp; <strong>Tgl Bayar:</strong> ${p.tglBayar}
+    </div>
+  `;
+  openModal('modal-gaji');
+}
+
+function rows(data) {
+  return data.map(p => `
+    <tr class="searchable-row">
+      <td class="text-xs text-muted">${p.nik}</td>
+      <td>
+        <div class="emp-row">
+          <div class="emp-avatar">${p.nama[0]}</div>
+          <div>
+            <div style="font-weight:600;font-size:13px">${p.nama}</div>
+            <div style="font-size:11px;color:#9CA3AF">${p.jabatan}</div>
+          </div>
+        </div>
+      </td>
+      <td>${p.dept}</td>
+      <td style="font-weight:600">${fmt(p.gajiPokok)}</td>
+      <td style="color:var(--accent-green)">${fmt(p.tunjangan)}</td>
+      <td style="color:#EF4444">- ${fmt(p.potonganBPJS + p.potonganPPh)}</td>
+      <td style="font-weight:700;color:var(--primary)">${fmt(p.totalGaji)}</td>
+      <td>
+        <span class="status-pill ${p.status==='Dibayarkan'?'pill-green':p.status==='Diproses'?'pill-yellow':'pill-red'}">
+          ${p.status==='Dibayarkan'?'✅':p.status==='Diproses'?'⏳':'⛔'} ${p.status}
+        </span>
+      </td>
+      <td>
+        <button class="btn btn-sm btn-primary" onclick="showDetail('${p.nik}')">📋 Detail</button>
+      </td>
+    </tr>`).join('');
+}
+
+const totalGajiAll = DATA_GAJI.reduce((s,d) => s + d.totalGaji, 0);
+const totalDibayar = DATA_GAJI.filter(d => d.status==='Dibayarkan').reduce((s,d) => s + d.totalGaji, 0);
+const totalProses  = DATA_GAJI.filter(d => d.status!=='Dibayarkan').reduce((s,d) => s + d.totalGaji, 0);
+
+document.getElementById('app').innerHTML = renderSidebar('penggajian-direktur.html', '../', 'direktur') + `
+<div class="main-content">
+  ${renderHeader('Data Penggajian', 'Bapak Direktur', 'Direktur')}
+  <div class="page-content">
+
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Data Penggajian</h1>
+        <p class="page-subtitle">Rincian penggajian seluruh karyawan — Mei 2025</p>
+      </div>
+      <div class="flex gap-2">
+        <select class="form-control" style="width:auto">
+          <option>Mei 2025</option><option>April 2025</option><option>Maret 2025</option>
+        </select>
+        <button class="btn btn-secondary" onclick="showToast('Mengekspor data...','info')">📥 Export</button>
+      </div>
+    </div>
+
+    <!-- SUMMARY BANNER -->
+    <div class="summary-row">
+      <div>
+        <div class="summary-label">Total Penggajian Bulan Ini</div>
+        <div class="summary-val">${fmt(totalGajiAll)}</div>
+        <div style="font-size:11px;opacity:.7;margin-top:4px">128 karyawan terdaftar</div>
+      </div>
+      <div class="summary-divider"></div>
+      <div>
+        <div class="summary-label">Sudah Dibayarkan</div>
+        <div class="summary-val" style="font-size:22px">${fmt(totalDibayar)}</div>
+        <div style="font-size:11px;opacity:.7;margin-top:4px">${DATA_GAJI.filter(d=>d.status==='Dibayarkan').length} karyawan</div>
+      </div>
+      <div class="summary-divider"></div>
+      <div>
+        <div class="summary-label">Belum Dibayarkan</div>
+        <div class="summary-val" style="font-size:22px">${fmt(totalProses)}</div>
+        <div style="font-size:11px;opacity:.7;margin-top:4px">${DATA_GAJI.filter(d=>d.status!=='Dibayarkan').length} karyawan</div>
+      </div>
+      <div class="summary-divider"></div>
+      <div>
+        <div class="summary-label">Progress Pembayaran</div>
+        <div class="summary-val" style="font-size:22px">${Math.round(DATA_GAJI.filter(d=>d.status==='Dibayarkan').length/DATA_GAJI.length*100)}%</div>
+        <div style="background:rgba(255,255,255,.2);border-radius:4px;height:6px;margin-top:8px;width:120px">
+          <div style="width:${Math.round(DATA_GAJI.filter(d=>d.status==='Dibayarkan').length/DATA_GAJI.length*100)}%;height:100%;background:#fff;border-radius:4px"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header" style="flex-wrap:wrap;gap:10px">
+        <div class="search-box" style="width:250px">
+          <span class="search-icon">🔍</span>
+          <input id="table-search" placeholder="Cari karyawan..."/>
+        </div>
+        <div class="flex gap-2">
+          <select class="form-control" style="width:auto;font-size:12px">
+            <option>Semua Departemen</option>
+            <option>Manajemen</option><option>Keuangan</option><option>Marketing</option>
+            <option>HRD</option><option>IT</option>
+          </select>
+          <select class="form-control" style="width:auto;font-size:12px">
+            <option>Semua Status</option><option>Dibayarkan</option>
+            <option>Diproses</option><option>Ditunda</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>NIK</th><th>Nama</th><th>Departemen</th>
+              <th>Gaji Pokok</th><th>Tunjangan</th><th>Potongan</th>
+              <th>Total Bersih</th><th>Status</th><th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="gaji-tbody">${rows(DATA_GAJI)}</tbody>
+        </table>
+      </div>
+      <div class="pagination">
+        <span class="page-info" id="row-count">Menampilkan 1–7 dari 128 data</span>
+        <button class="page-btn active">1</button>
+        <button class="page-btn">2</button>
+        <button class="page-btn">3</button>
+        <span style="font-size:12px;color:#9CA3AF">…</span>
+        <button class="page-btn">19</button>
+      </div>
+    </div>
+
+  </div>
+</div>`;
+
+const ov = document.getElementById('sidebar-overlay');
+if (ov) ov.addEventListener('click', () => {
+  document.getElementById('sidebar').classList.remove('open');
+  ov.classList.remove('show');
+});
+function showToast(msg, type='info') {
+  const c = document.getElementById('toast-container');
+  const t = document.createElement('div'); t.className = `toast ${type}`; t.textContent = msg;
+  c.appendChild(t); setTimeout(() => t.remove(), 3000);
+}
+function openModal(id) { document.getElementById(id).classList.add('show'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+</script>
+<script src="../js/main.js"></script>
+<script>initSearchFilters();</script>
+</body>
+</html>

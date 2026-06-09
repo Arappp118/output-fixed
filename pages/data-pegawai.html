@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Data Pegawai — Sistem Penggajian</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link rel="stylesheet" href="../css/components.css"/>
+</head>
+<body>
+<div class="app-wrapper" id="app"></div>
+<div class="modal" id="modal-pegawai">
+  <div class="modal-backdrop" onclick="closeModal('modal-pegawai')"></div>
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="modal-title">Tambah Pegawai</h3>
+      <div class="modal-close" onclick="closeModal('modal-pegawai')">✕</div>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">NIK</label><input class="form-control" id="f-nik" placeholder="0001"/></div>
+        <div class="form-group"><label class="form-label">Nama Lengkap</label><input class="form-control" id="f-nama" placeholder="Nama Lengkap"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Jabatan</label>
+          <select class="form-control"><option>Manager</option><option>Staff Keuangan</option><option>Staff Marketing</option><option>Staff HRD</option><option>Staff IT</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Departemen</label>
+          <select class="form-control"><option>Manajemen</option><option>Keuangan</option><option>Marketing</option><option>HRD</option><option>IT</option></select>
+        </div>
+      </div>
+      
+      <div class="form-group"><label class="form-label">Status</label><select class="form-control"><option>Aktif</option><option>Tidak Aktif</option></select></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-pegawai')">Batal</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-pegawai');showToast('Data berhasil disimpan','success')">💾 Simpan</button>
+    </div>
+  </div>
+</div>
+<div class="toast-container" id="toast-container"></div>
+<script src="../js/layout.js"></script>
+<script>
+const PEGAWAI=[
+  {nik:'0012',nama:'Andi Pratama',jabatan:'Manager',dept:'Manajemen',status:'Aktif'},
+  {nik:'0013',nama:'Siti Aisyah',jabatan:'Staff Keuangan',dept:'Keuangan',status:'Aktif'},
+  {nik:'0014',nama:'Budi Santoso',jabatan:'Staff Marketing',dept:'Marketing',status:'Aktif'},
+  {nik:'0015',nama:'Dewi Lestari',jabatan:'Staff HRD',dept:'HRD',status:'Aktif'},
+  {nik:'0016',nama:'Rudi Hermawan',jabatan:'Staff IT',dept:'IT',status:'Aktif'},
+  {nik:'0017',nama:'Rina Fitriani',jabatan:'Staff Keuangan',dept:'Keuangan',status:'Aktif'},
+  {nik:'0018',nama:'Hendra Wijaya',jabatan:'Staff Marketing',dept:'Marketing',status:'Tidak Aktif'},
+];
+function rows(data){return data.map(p=>`<tr class="searchable-row"><td class="text-xs text-muted">${p.nik}</td><td><div class="emp-row"><div class="emp-avatar">${p.nama[0]}</div>${p.nama}</div></td><td>${p.jabatan}</td><td>${p.dept}</td><td><span class="badge ${p.status==='Aktif'?'badge-green':'badge-red'}">${p.status}</span></td><td><div class="flex gap-2"><button class="btn btn-sm btn-secondary btn-icon">✏️</button><button class="btn btn-sm btn-danger btn-icon" onclick="if(confirm('Hapus ${p.nama}?'))showToast('Dihapus','success')">🗑️</button></div></td></tr>`).join('');}
+document.getElementById('app').innerHTML=renderSidebar('data-pegawai.html','../')+`
+<div class="main-content">
+  ${renderHeader('Data Pegawai')}
+  <div class="page-content">
+    <div class="page-header">
+      <div><h1 class="page-title">Data Pegawai</h1><p class="page-subtitle">Kelola seluruh data karyawan</p></div>
+      <button class="btn btn-primary" onclick="openModal('modal-pegawai')">➕ Tambah Pegawai</button>
+    </div>
+    <div class="card">
+      <div class="card-header" style="flex-wrap:wrap;gap:10px">
+        <div class="search-box" style="width:240px"><span class="search-icon">🔍</span><input id="table-search" placeholder="Cari pegawai..."/></div>
+        <div class="flex gap-2">
+          <select class="form-control" style="width:auto;font-size:12px"><option>Semua Departemen</option><option>Manajemen</option><option>Keuangan</option><option>Marketing</option></select>
+          <select class="form-control" style="width:auto;font-size:12px"><option>Semua Status</option><option>Aktif</option><option>Tidak Aktif</option></select>
+        </div>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead><tr><th>NIK</th><th>Nama</th><th>Jabatan</th><th>Departemen</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody id="pegawai-tbody">${rows(PEGAWAI)}</tbody>
+        </table>
+      </div>
+      <div class="pagination">
+        <span class="page-info" id="row-count">Menampilkan 1–5 dari 128 data</span>
+        <button class="page-btn active">1</button><button class="page-btn">2</button><button class="page-btn">3</button><span style="font-size:12px;color:#9CA3AF">…</span><button class="page-btn">26</button>
+      </div>
+    </div>
+  </div>
+</div>`;
+const ov=document.getElementById('sidebar-overlay');if(ov)ov.addEventListener('click',()=>{document.getElementById('sidebar').classList.remove('open');ov.classList.remove('show');});
+function showToast(msg,type='info'){const c=document.getElementById('toast-container');const t=document.createElement('div');t.className=`toast ${type}`;t.textContent=msg;c.appendChild(t);setTimeout(()=>t.remove(),3000);}
+function openModal(id){document.getElementById(id).classList.add('show');}
+function closeModal(id){document.getElementById(id).classList.remove('show');}
+</script>
+<script src="../js/main.js"></script>
+<script>initSearchFilters();</script>
+</body>
+</html>

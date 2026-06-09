@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Absensi — Sistem Penggajian</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link rel="stylesheet" href="../css/components.css"/>
+</head>
+<body>
+<div class="app-wrapper" id="app"></div>
+<div class="toast-container" id="toast-container"></div>
+
+<!-- Modal Input Absensi (msg 13: inputAbsensi) -->
+<div class="modal" id="modal-absensi">
+  <div class="modal-backdrop" onclick="closeModal('modal-absensi')"></div>
+  <div class="modal-box" style="max-width:480px">
+    <div class="modal-header">
+      <h3 class="modal-title">📋 Input Absensi Karyawan</h3>
+      <div class="modal-close" onclick="closeModal('modal-absensi')">✕</div>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Tanggal</label>
+        <input type="date" class="form-control" id="inp-tanggal"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Karyawan</label>
+        <select class="form-control">
+          <option>Andi Pratama</option><option>Siti Aisyah</option>
+          <option>Budi Santoso</option><option>Dewi Lestari</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Status</label>
+        <select class="form-control" id="inp-status">
+          <option>Hadir</option><option>Terlambat</option><option>Izin</option><option>Sakit</option><option>Alpha</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Jam Masuk</label>
+        <input type="time" class="form-control" id="inp-jam" value="08:00"/>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-absensi')">Batal</button>
+      <button class="btn btn-primary" onclick="simpanAbsensi()">💾 Simpan Absensi</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Rekap Absensi (msg 54: lihatRekapAbsensi) -->
+<div class="modal" id="modal-rekap">
+  <div class="modal-backdrop" onclick="closeModal('modal-rekap')"></div>
+  <div class="modal-box" style="max-width:560px">
+    <div class="modal-header">
+      <h3 class="modal-title">📊 Rekap Absensi Bulan Ini</h3>
+      <div class="modal-close" onclick="closeModal('modal-rekap')">✕</div>
+    </div>
+    <div class="modal-body">
+      <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px">
+        <div style="background:#F0FDF4;border-radius:10px;padding:12px;text-align:center">
+          <div style="font-size:22px;font-weight:800;color:#15803D">112</div>
+          <div style="font-size:11px;color:#6B7280">Hadir</div>
+        </div>
+        <div style="background:#FEF9C3;border-radius:10px;padding:12px;text-align:center">
+          <div style="font-size:22px;font-weight:800;color:#A16207">8</div>
+          <div style="font-size:11px;color:#6B7280">Terlambat</div>
+        </div>
+        <div style="background:#EFF6FF;border-radius:10px;padding:12px;text-align:center">
+          <div style="font-size:22px;font-weight:800;color:#1D4ED8">11</div>
+          <div style="font-size:11px;color:#6B7280">Izin/Sakit</div>
+        </div>
+        <div style="background:#FEF2F2;border-radius:10px;padding:12px;text-align:center">
+          <div style="font-size:22px;font-weight:800;color:#DC2626">5</div>
+          <div style="font-size:11px;color:#6B7280">Alpha</div>
+        </div>
+      </div>
+      <table style="width:100%;font-size:13px">
+        <thead><tr style="background:#F9FAFB"><th style="padding:8px">Nama</th><th>Hadir</th><th>Izin</th><th>Sakit</th><th>Alpha</th><th>% Kehadiran</th></tr></thead>
+        <tbody>
+          ${[
+            ['Andi Pratama','22','0','0','0','100%','badge-green'],
+            ['Siti Aisyah','20','1','1','0','90.9%','badge-green'],
+            ['Budi Santoso','21','0','0','1','95.5%','badge-green'],
+            ['Dewi Lestari','19','2','0','1','86.4%','badge-yellow'],
+          ].map(([n,h,i,s,a,pct,badge])=>`<tr>
+            <td style="padding:8px"><div class="emp-row"><div class="emp-avatar">${n[0]}</div>${n}</div></td>
+            <td style="color:var(--accent-green);font-weight:600">${h}</td>
+            <td>${i}</td><td>${s}</td>
+            <td style="color:var(--accent-red)">${a}</td>
+            <td><span class="badge ${badge}">${pct}</span></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-rekap')">Tutup</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-rekap');showToast('📥 Rekap diunduh','success')">🖨️ Cetak Rekap</button>
+    </div>
+  </div>
+</div>
+
+<script src="../js/layout.js"></script>
+<script>
+const DATA = [
+  {nik:'0012',nama:'Andi Pratama',  hadir:22,izin:0,sakit:0,alpha:0},
+  {nik:'0013',nama:'Siti Aisyah',   hadir:20,izin:1,sakit:1,alpha:0},
+  {nik:'0014',nama:'Budi Santoso',  hadir:21,izin:0,sakit:0,alpha:1},
+  {nik:'0015',nama:'Dewi Lestari',  hadir:19,izin:2,sakit:0,alpha:1},
+];
+
+function rows(d){
+  return d.map(p=>`<tr class="searchable-row">
+    <td class="text-xs text-muted">${p.nik}</td>
+    <td><div class="emp-row"><div class="emp-avatar">${p.nama[0]}</div>${p.nama}</div></td>
+    <td style="color:var(--accent-green);font-weight:600">${p.hadir}</td>
+    <td>${p.izin}</td><td>${p.sakit}</td>
+    <td style="color:var(--accent-red)">${p.alpha}</td>
+    <td><button class="btn btn-sm btn-secondary btn-icon" onclick="showToast('Edit absensi ${p.nama}','info')">✏️</button></td>
+  </tr>`).join('');
+}
+
+// msg 13: inputAbsensi() → validasiData() ke Data Absensi
+function simpanAbsensi() {
+  const status = document.getElementById('inp-status').value;
+  closeModal('modal-absensi');
+  showToast('✅ Absensi berhasil disimpan ke Data Absensi', 'success');
+}
+
+// msg 54: lihatRekapAbsensi() → return rekap (dari Data Absensi)
+function lihatRekap() {
+  openModal('modal-rekap');
+}
+
+document.getElementById('app').innerHTML = renderSidebar('absensi.html','../') + `
+<div class="main-content">
+  ${renderHeader('Absensi')}
+  <div class="page-content">
+    <div class="page-header">
+      <div><h1 class="page-title">Data Absensi</h1><p class="page-subtitle">Kelola & pantau kehadiran karyawan</p></div>
+      <div class="flex gap-2">
+        <button class="btn btn-secondary" onclick="lihatRekap()">📊 Lihat Rekap Absensi</button>
+        <button class="btn btn-primary" onclick="openModal('modal-absensi')">➕ Input Absensi</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="search-box" style="width:240px"><span class="search-icon">🔍</span><input id="table-search" placeholder="Cari karyawan..."/></div>
+        <span id="row-count" style="font-size:12px;color:#9CA3AF"></span>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead><tr><th>NIK</th><th>Nama</th><th>Hadir</th><th>Izin</th><th>Sakit</th><th>Alpha</th><th>Aksi</th></tr></thead>
+          <tbody>${rows(DATA)}</tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>`;
+
+const ov=document.getElementById('sidebar-overlay');if(ov)ov.addEventListener('click',()=>{document.getElementById('sidebar').classList.remove('open');ov.classList.remove('show');});
+function showToast(msg,type='info'){const c=document.getElementById('toast-container');const t=document.createElement('div');t.className=`toast ${type}`;t.textContent=msg;c.appendChild(t);setTimeout(()=>t.remove(),3500);}
+function openModal(id){document.getElementById(id).classList.add('show');}
+function closeModal(id){document.getElementById(id).classList.remove('show');}
+</script>
+<script src="../js/main.js"></script>
+<script>initSearchFilters();</script>
+</body>
+</html>

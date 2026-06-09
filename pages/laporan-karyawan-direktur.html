@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Laporan Karyawan — Direktur</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link rel="stylesheet" href="../css/components.css"/>
+  <style>
+    .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 20px; }
+    .detail-item { }
+    .detail-label { font-size: 11px; color: #9CA3AF; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 2px; }
+    .detail-value { font-size: 13px; color: #111827; font-weight: 500; }
+    .emp-profile { display:flex; align-items:center; gap: 16px; padding: 16px 0; border-bottom: 1px solid #F3F4F6; margin-bottom:16px; }
+    .emp-avatar-lg { width:56px; height:56px; border-radius:50%; background:var(--primary); color:#fff; font-size:22px; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .modal-box { max-width: 680px !important; }
+    .tab-nav { display:flex; gap:4px; border-bottom:2px solid #F3F4F6; margin-bottom:16px; }
+    .tab-btn { padding:8px 16px; font-size:13px; font-weight:500; background:none; border:none; cursor:pointer; color:#6B7280; border-bottom: 2px solid transparent; margin-bottom:-2px; transition:.2s; }
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+    .tab-panel { display:none; }
+    .tab-panel.active { display:block; }
+  </style>
+</head>
+<body>
+<div class="app-wrapper" id="app"></div>
+
+<!-- MODAL DETAIL KARYAWAN -->
+<div class="modal" id="modal-detail">
+  <div class="modal-backdrop" onclick="closeModal('modal-detail')"></div>
+  <div class="modal-box" style="max-width:680px">
+    <div class="modal-header">
+      <h3>Detail Karyawan</h3>
+      <div class="modal-close" onclick="closeModal('modal-detail')">✕</div>
+    </div>
+    <div class="modal-body" id="modal-detail-content">
+      <!-- injected by JS -->
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-detail')">Tutup</button>
+      <button class="btn btn-primary" onclick="window.print()">🖨️ Cetak</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toast-container"></div>
+<script src="../js/layout.js"></script>
+<script>
+const KARYAWAN = [
+  {
+    nik:'0012', nama:'Andi Pratama', jabatan:'Manager', dept:'Manajemen', status:'Aktif',
+    ttl:'Bandung, 15 Maret 1985', jenisKelamin:'Laki-laki', agama:'Islam',
+    alamat:'Jl. Merdeka No. 12, Bandung, Jawa Barat',
+    noTelp:'081234567890', email:'andi.pratama@perusahaan.com',
+    pendidikan:'S1 Manajemen – Universitas Padjadjaran',
+    tglMasuk:'01 Januari 2015', noKTP:'3201015503850001',
+    noNPWP:'12.345.678.9-000.000', golDarah:'A',
+    statusPernikahan:'Menikah', jumlahAnak:2,
+    kontrak:'Karyawan Tetap', unitKerja:'Kantor Pusat',
+  },
+  {
+    nik:'0013', nama:'Siti Aisyah', jabatan:'Staff Keuangan', dept:'Keuangan', status:'Aktif',
+    ttl:'Jakarta, 22 Juli 1990', jenisKelamin:'Perempuan', agama:'Islam',
+    alamat:'Jl. Kenanga No. 5, Jakarta Selatan',
+    noTelp:'082198765432', email:'siti.aisyah@perusahaan.com',
+    pendidikan:'S1 Akuntansi – Universitas Indonesia',
+    tglMasuk:'15 Maret 2018', noKTP:'3174047207900002',
+    noNPWP:'98.765.432.1-000.000', golDarah:'O',
+    statusPernikahan:'Menikah', jumlahAnak:1,
+    kontrak:'Karyawan Tetap', unitKerja:'Divisi Keuangan',
+  },
+  {
+    nik:'0014', nama:'Budi Santoso', jabatan:'Staff Marketing', dept:'Marketing', status:'Aktif',
+    ttl:'Surabaya, 3 November 1992', jenisKelamin:'Laki-laki', agama:'Kristen',
+    alamat:'Jl. Raya Darmo No. 88, Surabaya',
+    noTelp:'085611223344', email:'budi.santoso@perusahaan.com',
+    pendidikan:'S1 Komunikasi – Universitas Airlangga',
+    tglMasuk:'01 Juni 2019', noKTP:'3578030311920003',
+    noNPWP:'55.123.456.7-000.000', golDarah:'B',
+    statusPernikahan:'Belum Menikah', jumlahAnak:0,
+    kontrak:'Karyawan Tetap', unitKerja:'Divisi Marketing',
+  },
+  {
+    nik:'0015', nama:'Dewi Lestari', jabatan:'Staff HRD', dept:'HRD', status:'Aktif',
+    ttl:'Yogyakarta, 8 Agustus 1993', jenisKelamin:'Perempuan', agama:'Islam',
+    alamat:'Jl. Gejayan No. 17, Yogyakarta',
+    noTelp:'087744556677', email:'dewi.lestari@perusahaan.com',
+    pendidikan:'S1 Psikologi – Universitas Gadjah Mada',
+    tglMasuk:'20 Februari 2020', noKTP:'3471048808930004',
+    noNPWP:'33.987.654.3-000.000', golDarah:'AB',
+    statusPernikahan:'Menikah', jumlahAnak:1,
+    kontrak:'Karyawan Tetap', unitKerja:'Divisi SDM',
+  },
+  {
+    nik:'0016', nama:'Rudi Hermawan', jabatan:'Staff IT', dept:'IT', status:'Aktif',
+    ttl:'Medan, 19 April 1995', jenisKelamin:'Laki-laki', agama:'Islam',
+    alamat:'Jl. Sutomo No. 45, Medan',
+    noTelp:'081399887766', email:'rudi.hermawan@perusahaan.com',
+    pendidikan:'S1 Teknik Informatika – Universitas Sumatera Utara',
+    tglMasuk:'10 Agustus 2021', noKTP:'1271011904950005',
+    noNPWP:'77.654.321.0-000.000', golDarah:'O',
+    statusPernikahan:'Belum Menikah', jumlahAnak:0,
+    kontrak:'Karyawan Tetap', unitKerja:'Divisi IT',
+  },
+  {
+    nik:'0017', nama:'Rina Fitriani', jabatan:'Staff Keuangan', dept:'Keuangan', status:'Aktif',
+    ttl:'Semarang, 25 Desember 1991', jenisKelamin:'Perempuan', agama:'Islam',
+    alamat:'Jl. Pandanaran No. 30, Semarang',
+    noTelp:'085566778899', email:'rina.fitriani@perusahaan.com',
+    pendidikan:'S1 Ekonomi – Universitas Diponegoro',
+    tglMasuk:'05 Oktober 2017', noKTP:'3374036512910006',
+    noNPWP:'44.321.987.6-000.000', golDarah:'A',
+    statusPernikahan:'Menikah', jumlahAnak:2,
+    kontrak:'Karyawan Tetap', unitKerja:'Divisi Keuangan',
+  },
+  {
+    nik:'0018', nama:'Hendra Wijaya', jabatan:'Staff Marketing', dept:'Marketing', status:'Tidak Aktif',
+    ttl:'Makassar, 12 Februari 1988', jenisKelamin:'Laki-laki', agama:'Kristen',
+    alamat:'Jl. A. Yani No. 22, Makassar',
+    noTelp:'081133445566', email:'hendra.wijaya@perusahaan.com',
+    pendidikan:'S1 Manajemen – Universitas Hasanuddin',
+    tglMasuk:'01 Maret 2016', noKTP:'7371021202880007',
+    noNPWP:'66.789.012.3-000.000', golDarah:'B',
+    statusPernikahan:'Menikah', jumlahAnak:3,
+    kontrak:'Karyawan Tetap', unitKerja:'Divisi Marketing',
+  },
+];
+
+function showDetail(nik) {
+  const p = KARYAWAN.find(k => k.nik === nik);
+  if (!p) return;
+  document.getElementById('modal-detail-content').innerHTML = `
+    <div class="emp-profile">
+      <div class="emp-avatar-lg">${p.nama[0]}</div>
+      <div>
+        <div style="font-size:18px;font-weight:700;color:#111827">${p.nama}</div>
+        <div style="font-size:13px;color:#6B7280">${p.jabatan} — ${p.dept}</div>
+        <div style="margin-top:6px"><span class="badge ${p.status==='Aktif'?'badge-green':'badge-red'}">${p.status}</span>
+          <span class="badge" style="background:#EEF2FF;color:var(--primary);margin-left:4px">NIK: ${p.nik}</span></div>
+      </div>
+    </div>
+    <div class="tab-nav">
+      <button class="tab-btn active" onclick="switchTab('tab-pribadi',this)">👤 Data Pribadi</button>
+      <button class="tab-btn" onclick="switchTab('tab-kerja',this)">💼 Data Pekerjaan</button>
+    </div>
+    <div id="tab-pribadi" class="tab-panel active">
+      <div class="detail-grid">
+        ${[
+          ['Tempat, Tgl Lahir', p.ttl],
+          ['Jenis Kelamin', p.jenisKelamin],
+          ['Agama', p.agama],
+          ['Gol. Darah', p.golDarah],
+          ['Status Pernikahan', p.statusPernikahan],
+          ['Jumlah Anak', p.jumlahAnak + ' orang'],
+          ['No. KTP', p.noKTP],
+          ['No. NPWP', p.noNPWP],
+          ['No. Telepon', p.noTelp],
+          ['Email', p.email],
+        ].map(([lbl,val]) => `
+          <div class="detail-item">
+            <div class="detail-label">${lbl}</div>
+            <div class="detail-value">${val}</div>
+          </div>`).join('')}
+        <div class="detail-item" style="grid-column:1/-1">
+          <div class="detail-label">Alamat</div>
+          <div class="detail-value">${p.alamat}</div>
+        </div>
+        <div class="detail-item" style="grid-column:1/-1">
+          <div class="detail-label">Pendidikan Terakhir</div>
+          <div class="detail-value">${p.pendidikan}</div>
+        </div>
+      </div>
+    </div>
+    <div id="tab-kerja" class="tab-panel">
+      <div class="detail-grid">
+        ${[
+          ['Jabatan', p.jabatan],
+          ['Departemen', p.dept],
+          ['Unit Kerja', p.unitKerja],
+          ['Status Kontrak', p.kontrak],
+          ['Tanggal Masuk', p.tglMasuk],
+          ['Status Karyawan', p.status],
+        ].map(([lbl,val]) => `
+          <div class="detail-item">
+            <div class="detail-label">${lbl}</div>
+            <div class="detail-value">${val}</div>
+          </div>`).join('')}
+      </div>
+    </div>
+  `;
+  openModal('modal-detail');
+}
+
+function switchTab(tabId, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  btn.classList.add('active');
+}
+
+function rows(data) {
+  return data.map(p => `
+    <tr class="searchable-row">
+      <td class="text-xs text-muted">${p.nik}</td>
+      <td>
+        <div class="emp-row">
+          <div class="emp-avatar">${p.nama[0]}</div>
+          <div>
+            <div style="font-weight:600;font-size:13px">${p.nama}</div>
+            <div style="font-size:11px;color:#9CA3AF">${p.email || ''}</div>
+          </div>
+        </div>
+      </td>
+      <td>${p.jabatan}</td>
+      <td>${p.dept}</td>
+      <td>${p.ttl}</td>
+      <td>${p.tglMasuk}</td>
+      <td><span class="badge ${p.status==='Aktif'?'badge-green':'badge-red'}">${p.status}</span></td>
+      <td>
+        <button class="btn btn-sm btn-primary" onclick="showDetail('${p.nik}')">🔍 Detail</button>
+      </td>
+    </tr>`).join('');
+}
+
+document.getElementById('app').innerHTML = renderSidebar('laporan-karyawan-direktur.html', '../', 'direktur') + `
+<div class="main-content">
+  ${renderHeader('Laporan Karyawan', 'Bapak Direktur', 'Direktur')}
+  <div class="page-content">
+
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Laporan Data Karyawan</h1>
+        <p class="page-subtitle">Data diri seluruh karyawan perusahaan</p>
+      </div>
+      <div class="flex gap-2">
+        <button class="btn btn-secondary" onclick="showToast('Mengekspor data...','info')">📥 Export Excel</button>
+        <button class="btn btn-secondary" onclick="showToast('Mencetak laporan...','info')">🖨️ Cetak</button>
+      </div>
+    </div>
+
+    <!-- FILTER STATS -->
+    <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:20px">
+      ${[
+        ['👥','128','Total Karyawan','blue'],
+        ['✅','120','Karyawan Aktif','green'],
+        ['❌','8','Tidak Aktif','orange'],
+        ['🆕','4','Baru Bulan Ini','purple'],
+      ].map(([ic,val,lbl,color]) => `
+        <div class="stat-card" style="padding:14px 16px">
+          <div class="stat-icon ${color}" style="width:36px;height:36px;font-size:16px">${ic}</div>
+          <div class="stat-info">
+            <div class="stat-value" style="font-size:20px">${val}</div>
+            <div class="stat-label" style="font-size:11px">${lbl}</div>
+          </div>
+        </div>`).join('')}
+    </div>
+
+    <div class="card">
+      <div class="card-header" style="flex-wrap:wrap;gap:10px">
+        <div class="search-box" style="width:260px">
+          <span class="search-icon">🔍</span>
+          <input id="table-search" placeholder="Cari nama / NIK / email..."/>
+        </div>
+        <div class="flex gap-2">
+          <select class="form-control" style="width:auto;font-size:12px">
+            <option>Semua Departemen</option>
+            <option>Manajemen</option><option>Keuangan</option><option>Marketing</option>
+            <option>HRD</option><option>IT</option>
+          </select>
+          <select class="form-control" style="width:auto;font-size:12px">
+            <option>Semua Status</option><option>Aktif</option><option>Tidak Aktif</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>NIK</th><th>Nama & Email</th><th>Jabatan</th><th>Departemen</th>
+              <th>Tgl Lahir</th><th>Tgl Masuk</th><th>Status</th><th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="karyawan-tbody">${rows(KARYAWAN)}</tbody>
+        </table>
+      </div>
+      <div class="pagination">
+        <span class="page-info" id="row-count">Menampilkan 1–7 dari 128 data</span>
+        <button class="page-btn active">1</button>
+        <button class="page-btn">2</button>
+        <button class="page-btn">3</button>
+        <span style="font-size:12px;color:#9CA3AF">…</span>
+        <button class="page-btn">19</button>
+      </div>
+    </div>
+
+  </div>
+</div>`;
+
+const ov = document.getElementById('sidebar-overlay');
+if (ov) ov.addEventListener('click', () => {
+  document.getElementById('sidebar').classList.remove('open');
+  ov.classList.remove('show');
+});
+function showToast(msg, type='info') {
+  const c = document.getElementById('toast-container');
+  const t = document.createElement('div'); t.className = `toast ${type}`; t.textContent = msg;
+  c.appendChild(t); setTimeout(() => t.remove(), 3000);
+}
+function openModal(id) { document.getElementById(id).classList.add('show'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+</script>
+<script src="../js/main.js"></script>
+<script>initSearchFilters();</script>
+</body>
+</html>

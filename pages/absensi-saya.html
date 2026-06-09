@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Absensi Saya — Sistem Penggajian</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link rel="stylesheet" href="../css/components.css"/>
+</head>
+<body>
+<div class="app-wrapper" id="app"></div>
+<div class="toast-container" id="toast-container"></div>
+<script src="../js/layout.js"></script>
+<script>
+const SK=`<aside class="sidebar" id="sidebar"><div class="sidebar-brand"><div class="brand-icon">💼</div><div class="brand-text"><h2>Sistem Penggajian</h2><span>Karyawan</span></div></div><nav class="sidebar-nav"><a href="dashboard-karyawan.html" class="nav-item"><span class="nav-icon">🏠</span> Dashboard</a><a href="profil-saya.html" class="nav-item"><span class="nav-icon">👤</span> Profil Saya</a><a href="absensi-saya.html" class="nav-item active"><span class="nav-icon">📋</span> Absensi Saya</a><a href="lembur-saya.html" class="nav-item"><span class="nav-icon">⏰</span> Lembur Saya</a><a href="pinjaman-saya.html" class="nav-item"><span class="nav-icon">💳</span> Pinjaman</a><a href="slip-gaji-saya.html" class="nav-item"><span class="nav-icon">📄</span> Slip Gaji</a><a href="penggajian-saya.html" class="nav-item"><span class="nav-icon">💰</span> Data Penggajian</a><a href="pengaturan-akun.html" class="nav-item"><span class="nav-icon">⚙️</span> Pengaturan Akun</a></nav><div class="sidebar-footer"><a href="../login.html" class="nav-item" style="color:rgba(255,255,255,.6)"><span class="nav-icon">🚪</span> Logout</a></div></aside>`;
+
+const DATA_ABSENSI = [
+  {tgl:'01 Mei 2025',hari:'Kamis',masuk:'07:55',keluar:'17:02',status:'Hadir',ket:''},
+  {tgl:'02 Mei 2025',hari:'Jumat',masuk:'08:10',keluar:'17:00',status:'Hadir',ket:''},
+  {tgl:'05 Mei 2025',hari:'Senin',masuk:'08:03',keluar:'17:05',status:'Hadir',ket:''},
+  {tgl:'06 Mei 2025',hari:'Selasa',masuk:'09:15',keluar:'17:00',status:'Terlambat',ket:'Kemacetan'},
+  {tgl:'07 Mei 2025',hari:'Rabu',masuk:'—',keluar:'—',status:'Izin',ket:'Keperluan keluarga'},
+  {tgl:'08 Mei 2025',hari:'Kamis',masuk:'07:58',keluar:'17:01',status:'Hadir',ket:''},
+  {tgl:'09 Mei 2025',hari:'Jumat',masuk:'08:00',keluar:'17:00',status:'Hadir',ket:''},
+  {tgl:'12 Mei 2025',hari:'Senin',masuk:'07:50',keluar:'17:10',status:'Hadir',ket:''},
+  {tgl:'13 Mei 2025',hari:'Selasa',masuk:'08:05',keluar:'17:00',status:'Hadir',ket:''},
+  {tgl:'14 Mei 2025',hari:'Rabu',masuk:'08:02',keluar:'17:03',status:'Hadir',ket:''},
+  {tgl:'15 Mei 2025',hari:'Kamis',masuk:'08:00',keluar:'17:00',status:'Hadir',ket:''},
+  {tgl:'16 Mei 2025',hari:'Jumat',masuk:'—',keluar:'—',status:'Sakit',ket:'Surat dokter'},
+  {tgl:'19 Mei 2025',hari:'Senin',masuk:'08:07',keluar:'17:00',status:'Hadir',ket:''},
+  {tgl:'20 Mei 2025',hari:'Selasa',masuk:'07:55',keluar:'17:05',status:'Hadir',ket:''},
+  {tgl:'21 Mei 2025',hari:'Rabu',masuk:'08:01',keluar:'17:02',status:'Hadir',ket:''},
+  {tgl:'22 Mei 2025',hari:'Kamis',masuk:'08:00',keluar:'17:00',status:'Hadir',ket:''},
+  {tgl:'23 Mei 2025',hari:'Jumat',masuk:'08:04',keluar:'17:01',status:'Hadir',ket:''},
+  {tgl:'26 Mei 2025',hari:'Senin',masuk:'08:00',keluar:'17:00',status:'Hadir',ket:''},
+  {tgl:'27 Mei 2025',hari:'Selasa',masuk:'08:08',keluar:'17:03',status:'Hadir',ket:''},
+  {tgl:'28 Mei 2025',hari:'Rabu',masuk:'08:00',keluar:'17:00',status:'Hadir',ket:''},
+  {tgl:'29 Mei 2025',hari:'Kamis',masuk:'08:00',keluar:'17:00',status:'Hadir',ket:''},
+  {tgl:'30 Mei 2025',hari:'Jumat',masuk:'08:02',keluar:'17:00',status:'Hadir',ket:''},
+];
+
+const hadir = DATA_ABSENSI.filter(d=>d.status==='Hadir').length;
+const terlambat = DATA_ABSENSI.filter(d=>d.status==='Terlambat').length;
+const izin = DATA_ABSENSI.filter(d=>d.status==='Izin').length;
+const sakit = DATA_ABSENSI.filter(d=>d.status==='Sakit').length;
+const alpha = DATA_ABSENSI.filter(d=>d.status==='Alpha').length;
+
+function badgeStatus(s){
+  if(s==='Hadir') return `<span class="badge badge-green">✅ Hadir</span>`;
+  if(s==='Terlambat') return `<span class="badge badge-yellow">⚠️ Terlambat</span>`;
+  if(s==='Izin') return `<span class="badge badge-blue" style="background:#DBEAFE;color:#1D4ED8">📝 Izin</span>`;
+  if(s==='Sakit') return `<span class="badge badge-yellow" style="background:#FEF3C7;color:#D97706">🤒 Sakit</span>`;
+  return `<span class="badge badge-red">❌ Alpha</span>`;
+}
+
+document.getElementById('app').innerHTML = SK + `
+<div class="main-content">
+  ${renderHeader('Absensi Saya','Andi Pratama','Karyawan')}
+  <div class="page-content">
+    <div class="page-header">
+      <div><h1 class="page-title">Absensi Saya</h1><p class="page-subtitle">Rekap kehadiran bulan Mei 2025</p></div>
+      <select class="form-control" style="width:auto">
+        <option>Mei 2025</option>
+        <option>April 2025</option>
+        <option>Maret 2025</option>
+      </select>
+    </div>
+
+    <div class="stats-grid" style="grid-template-columns:repeat(5,1fr)">
+      <div class="stat-card"><div class="stat-icon green">✅</div><div class="stat-info"><div class="stat-value">${hadir}</div><div class="stat-label">Hadir</div></div></div>
+      <div class="stat-card"><div class="stat-icon orange">⚠️</div><div class="stat-info"><div class="stat-value">${terlambat}</div><div class="stat-label">Terlambat</div></div></div>
+      <div class="stat-card"><div class="stat-icon blue">📝</div><div class="stat-info"><div class="stat-value">${izin}</div><div class="stat-label">Izin</div></div></div>
+      <div class="stat-card"><div class="stat-icon orange">🤒</div><div class="stat-info"><div class="stat-value">${sakit}</div><div class="stat-label">Sakit</div></div></div>
+      <div class="stat-card"><div class="stat-icon red">❌</div><div class="stat-info"><div class="stat-value">${alpha}</div><div class="stat-label">Alpha</div></div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="card-title">Detail Kehadiran</span>
+        <button class="btn btn-sm btn-secondary" onclick="showToast('Rekap diunduh','success')">🖨️ Cetak Rekap</button>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead><tr><th>Tanggal</th><th>Hari</th><th>Jam Masuk</th><th>Jam Keluar</th><th>Status</th><th>Keterangan</th></tr></thead>
+          <tbody>
+            ${DATA_ABSENSI.map(d=>`<tr>
+              <td>${d.tgl}</td>
+              <td>${d.hari}</td>
+              <td style="font-weight:600">${d.masuk}</td>
+              <td style="font-weight:600">${d.keluar}</td>
+              <td>${badgeStatus(d.status)}</td>
+              <td style="color:var(--text-secondary);font-size:12px">${d.ket||'—'}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>`;
+
+const ov=document.getElementById('sidebar-overlay');if(ov)ov.addEventListener('click',()=>{document.getElementById('sidebar').classList.remove('open');ov.classList.remove('show');});
+function showToast(msg,type='info'){const c=document.getElementById('toast-container');const t=document.createElement('div');t.className=`toast ${type}`;t.textContent=msg;c.appendChild(t);setTimeout(()=>t.remove(),3000);}
+</script>
+<script src="../js/main.js"></script>
+</body>
+</html>

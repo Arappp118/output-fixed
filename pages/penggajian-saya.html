@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Data Penggajian Saya — Sistem Penggajian</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link rel="stylesheet" href="../css/components.css"/>
+</head>
+<body>
+<div class="app-wrapper" id="app"></div>
+<div class="toast-container" id="toast-container"></div>
+<script src="../js/layout.js"></script>
+<script>
+const SK=`<aside class="sidebar" id="sidebar"><div class="sidebar-brand"><div class="brand-icon">💼</div><div class="brand-text"><h2>Sistem Penggajian</h2><span>Karyawan</span></div></div><nav class="sidebar-nav"><a href="dashboard-karyawan.html" class="nav-item"><span class="nav-icon">🏠</span> Dashboard</a><a href="profil-saya.html" class="nav-item"><span class="nav-icon">👤</span> Profil Saya</a><a href="absensi-saya.html" class="nav-item"><span class="nav-icon">📋</span> Absensi Saya</a><a href="lembur-saya.html" class="nav-item"><span class="nav-icon">⏰</span> Lembur Saya</a><a href="pinjaman-saya.html" class="nav-item"><span class="nav-icon">💳</span> Pinjaman</a><a href="slip-gaji-saya.html" class="nav-item"><span class="nav-icon">📄</span> Slip Gaji</a><a href="penggajian-saya.html" class="nav-item active"><span class="nav-icon">💰</span> Data Penggajian</a><a href="pengaturan-akun.html" class="nav-item"><span class="nav-icon">⚙️</span> Pengaturan Akun</a></nav><div class="sidebar-footer"><a href="../login.html" class="nav-item" style="color:rgba(255,255,255,.6)"><span class="nav-icon">🚪</span> Logout</a></div></aside>`;
+
+const RIWAYAT = [
+  {bln:'Mei 2025',  pokok:'Rp 8.000.000', tunjangan:'Rp 1.200.000', lembur:'Rp 506.250',  potongan:'Rp 450.000',bersih:'Rp 9.256.250',status:'Dibayarkan'},
+  {bln:'April 2025',pokok:'Rp 8.000.000', tunjangan:'Rp 1.200.000', lembur:'Rp 0',         potongan:'Rp 450.000',bersih:'Rp 8.750.000',status:'Dibayarkan'},
+  {bln:'Maret 2025',pokok:'Rp 8.000.000', tunjangan:'Rp 1.200.000', lembur:'Rp 187.500',  potongan:'Rp 450.000',bersih:'Rp 8.937.500',status:'Dibayarkan'},
+  {bln:'Feb 2025',  pokok:'Rp 8.000.000', tunjangan:'Rp 1.200.000', lembur:'Rp 0',         potongan:'Rp 450.000',bersih:'Rp 8.750.000',status:'Dibayarkan'},
+  {bln:'Jan 2025',  pokok:'Rp 8.000.000', tunjangan:'Rp 1.200.000', lembur:'Rp 375.000',  potongan:'Rp 450.000',bersih:'Rp 9.125.000',status:'Dibayarkan'},
+];
+
+document.getElementById('app').innerHTML = SK + `
+<div class="main-content">
+  ${renderHeader('Data Penggajian','Andi Pratama','Karyawan')}
+  <div class="page-content">
+    <div class="page-header">
+      <div><h1 class="page-title">Data Penggajian Saya</h1><p class="page-subtitle">Rincian komponen gaji & riwayat pembayaran</p></div>
+    </div>
+
+    <div class="grid-2" style="align-items:start;margin-bottom:20px">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Komponen Gaji Aktif</span><span class="badge badge-green">Periode Mei 2025</span></div>
+        <div class="card-body">
+          <div style="background:linear-gradient(135deg,#4F46E5,#7C3AED);border-radius:12px;padding:20px;color:#fff;margin-bottom:16px;text-align:center">
+            <div style="font-size:12px;opacity:.8">Gaji Bersih Bulan Ini</div>
+            <div style="font-size:32px;font-weight:800;margin:4px 0">Rp 9.256.250</div>
+            <div style="font-size:11px;opacity:.7">Dibayarkan 25 Mei 2025 ke BCA •••• 4521</div>
+          </div>
+          <div class="profile-info-row"><span>Gaji Pokok</span><span style="font-weight:700">Rp 8.000.000</span></div>
+          <div class="profile-info-row"><span>Tunjangan Jabatan</span><span style="color:var(--accent-green)">+ Rp 750.000</span></div>
+          <div class="profile-info-row"><span>Tunjangan Transport</span><span style="color:var(--accent-green)">+ Rp 300.000</span></div>
+          <div class="profile-info-row"><span>Tunjangan Makan</span><span style="color:var(--accent-green)">+ Rp 150.000</span></div>
+          <div class="profile-info-row"><span>Upah Lembur</span><span style="color:var(--accent-green)">+ Rp 506.250</span></div>
+          <div style="border-top:2px dashed var(--border);margin:10px 0"></div>
+          <div class="profile-info-row"><span>BPJS Kesehatan</span><span style="color:var(--accent-red)">- Rp 160.000</span></div>
+          <div class="profile-info-row"><span>BPJS Ketenagakerjaan</span><span style="color:var(--accent-red)">- Rp 40.000</span></div>
+          <div class="profile-info-row"><span>Cicilan Pinjaman</span><span style="color:var(--accent-red)">- Rp 250.000</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">Riwayat Penggajian</span></div>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Periode</th><th>Gaji Pokok</th><th>Tunjangan</th><th>Lembur</th><th>Potongan</th><th>Total Bersih</th><th>Status</th></tr></thead>
+            <tbody>
+              ${RIWAYAT.map(r=>`<tr>
+                <td style="font-weight:600">${r.bln}</td>
+                <td>${r.pokok}</td>
+                <td style="color:var(--accent-green)">${r.tunjangan}</td>
+                <td style="color:var(--accent-green)">${r.lembur}</td>
+                <td style="color:var(--accent-red)">${r.potongan}</td>
+                <td style="font-weight:700;color:var(--primary)">${r.bersih}</td>
+                <td><span class="badge badge-green">✅ ${r.status}</span></td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+        <div style="padding:12px 16px;text-align:right">
+          <a href="slip-gaji-saya.html" class="btn btn-sm btn-primary">📄 Lihat Slip Gaji Terbaru</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>`;
+
+const ov=document.getElementById('sidebar-overlay');if(ov)ov.addEventListener('click',()=>{document.getElementById('sidebar').classList.remove('open');ov.classList.remove('show');});
+</script>
+<script src="../js/main.js"></script>
+</body>
+</html>

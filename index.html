@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard — Sistem Penggajian Karyawan</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="stylesheet" href="css/components.css"/>
+</head>
+<body>
+<div class="app-wrapper" id="app"></div>
+<div class="toast-container" id="toast-container"></div>
+
+<script src="js/layout.js"></script>
+<script>
+// Inject layout
+document.getElementById('app').innerHTML = renderSidebar('index.html') + `
+<div class="main-content">
+  ${renderHeader('Dashboard')}
+  <div class="page-content">
+
+    <!-- Page Title -->
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Dashboard</h1>
+        <p class="page-subtitle">Selamat datang, Admin HRD 👋</p>
+      </div>
+    </div>
+
+    <!-- STATS GRID -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon blue">👥</div>
+        <div class="stat-info">
+          <div class="stat-value">128</div>
+          <div class="stat-label">Total Pegawai</div>
+          <div class="stat-change up">▲ 4 dari bulan lalu</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green">✅</div>
+        <div class="stat-info">
+          <div class="stat-value">112</div>
+          <div class="stat-label">Hadir Hari Ini</div>
+          <div class="stat-change up">▲ 87.5% dari total pegawai</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon purple">📝</div>
+        <div class="stat-info">
+          <div class="stat-value">16</div>
+          <div class="stat-label">Cuti & Izin Bulan Ini</div>
+          <div class="stat-change up">▲ 12.5% dari bulan lalu</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon orange">🖨️</div>
+        <div class="stat-info">
+          <div class="stat-value">96</div>
+          <div class="stat-label">Slip Gaji Dicetak</div>
+          <div class="stat-change up">▲ 75% dari total pegawai</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHART + PAYROLL -->
+    <div class="grid-2" style="margin-bottom:20px">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Grafik Total Penggajian (6 Bulan Terakhir)</span>
+          <select class="form-control" style="width:auto;font-size:12px;padding:5px 10px">
+            <option>6 Bulan</option>
+            <option>3 Bulan</option>
+            <option>1 Tahun</option>
+          </select>
+        </div>
+        <div class="card-body">
+          <div id="dashboard-chart" style="width:100%"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Absensi Hari Ini</span>
+          <a href="pages/absensi.html" class="text-sm text-primary-color">Lihat semua →</a>
+        </div>
+        <div class="card-body" style="padding:0">
+          <table>
+            <tbody>
+              ${[
+                ['AP','Andi Pratama','Manager','08:02','Hadir'],
+                ['SA','Siti Aisyah','Staff Keuangan','08:15','Hadir'],
+                ['BS','Budi Santoso','Staff Marketing','09:01','Terlambat'],
+                ['DL','Dewi Lestari','Staff HRD','—','Izin'],
+              ].map(([init,name,pos,jam,status]) => `
+                <tr>
+                  <td>
+                    <div class="emp-row">
+                      <div class="emp-avatar">${init}</div>
+                      <div><div class="emp-name">${name}</div><div class="emp-title">${pos}</div></div>
+                    </div>
+                  </td>
+                  <td class="text-right">
+                    <div style="font-weight:600;color:#374151">${jam}</div>
+                    <span class="badge ${status==='Hadir'?'badge-green':status==='Terlambat'?'badge-yellow':'badge-red'}" style="margin-top:4px">${status}</span>
+                  </td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- DATA PEGAWAI TERBARU + AKSI CEPAT -->
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Data Pegawai Terbaru</span>
+          <a href="pages/data-pegawai.html" class="text-sm text-primary-color">Lihat semua pegawai →</a>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>NIK</th><th>Nama</th><th>Jabatan</th><th>Departemen</th><th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${[
+                ['0012','Andi Pratama','Manager','Manajemen','Aktif'],
+                ['0013','Siti Aisyah','Staff Keuangan','Keuangan','Aktif'],
+                ['0014','Budi Santoso','Staff Marketing','Marketing','Aktif'],
+                ['0015','Dewi Lestari','Staff HRD','HRD','Aktif'],
+              ].map(([nik,nama,jabatan,dept,status]) => `
+                <tr>
+                  <td class="text-muted text-xs">${nik}</td>
+                  <td><div class="emp-row"><div class="emp-avatar">${nama[0]}</div><span>${nama}</span></div></td>
+                  <td>${jabatan}</td>
+                  <td>${dept}</td>
+                  <td><span class="badge badge-green">${status}</span></td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">Aksi Cepat</span></div>
+        <div class="card-body">
+          <div class="quick-actions">
+            ${[
+              ['👤','Tambah Pegawai','pages/data-pegawai.html','blue'],
+              ['📋','Input Absensi','pages/absensi.html','green'],
+              ['🖨️','Cetak Slip Gaji','pages/slip-gaji.html','orange'],
+              ['📊','Laporan Penggajian','pages/laporan.html','blue'],
+              ['💾','Backup Data','#','green'],
+            ].map(([icon,label,href,color]) => `
+              <a href="${href}" class="quick-action-btn">
+                <div class="qa-icon" style="background:var(--${color==='blue'?'accent-blue':color==='green'?'accent-green':color==='purple'?'primary':color==='orange'?'accent-orange':'primary'});opacity:.15;"></div>
+                <div class="qa-icon" style="position:absolute;font-size:22px">${icon}</div>
+                <div class="qa-label">${label}</div>
+              </a>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>`;
+
+initSidebar();
+updateDate();
+drawDashboardChart();
+
+function initSidebar() {
+  const overlay = document.getElementById('sidebar-overlay');
+  if (overlay) overlay.addEventListener('click', () => {
+    document.getElementById('sidebar').classList.remove('open');
+    overlay.classList.remove('show');
+  });
+}
+</script>
+<script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Slip Gaji — Sistem Penggajian</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link rel="stylesheet" href="../css/components.css"/>
+  <style>
+    .slip-wrapper {
+      background: #fff;
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      box-shadow: var(--shadow-md);
+      max-width: 640px;
+      margin: 0 auto;
+    }
+    .slip-header {
+      text-align: center;
+      border-bottom: 3px solid var(--primary);
+      padding-bottom: 20px;
+      margin-bottom: 20px;
+    }
+    .slip-header h2 { font-size: 18px; color: var(--primary); font-weight: 800; }
+    .slip-header p { font-size: 12px; color: var(--text-secondary); }
+    .slip-employee {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 24px;
+      background: var(--bg-page);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+    }
+    .slip-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed var(--border); }
+    .slip-row:last-child { border-bottom: none; }
+    .slip-row span:first-child { color: var(--text-secondary); font-size: 13px; }
+    .slip-row span:last-child { font-weight: 600; font-size: 13px; }
+    .slip-total { background: var(--primary); color: #fff; border-radius: 10px; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; margin-top: 16px; }
+    .slip-total .label { font-size: 13px; opacity: .85; }
+    .slip-total .amount { font-size: 22px; font-weight: 800; }
+    .slip-section-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--text-secondary); margin: 16px 0 8px; }
+  </style>
+</head>
+<body>
+<div class="app-wrapper" id="app"></div>
+<div class="toast-container" id="toast-container"></div>
+<script src="../js/layout.js"></script>
+<script>
+const SK=`<aside class="sidebar" id="sidebar"><div class="sidebar-brand"><div class="brand-icon">💼</div><div class="brand-text"><h2>Sistem Penggajian</h2><span>Karyawan</span></div></div><nav class="sidebar-nav"><a href="dashboard-karyawan.html" class="nav-item"><span class="nav-icon">🏠</span> Dashboard</a><a href="profil-saya.html" class="nav-item"><span class="nav-icon">👤</span> Profil Saya</a><a href="absensi-saya.html" class="nav-item"><span class="nav-icon">📋</span> Absensi Saya</a><a href="lembur-saya.html" class="nav-item"><span class="nav-icon">⏰</span> Lembur Saya</a><a href="pinjaman-saya.html" class="nav-item"><span class="nav-icon">💳</span> Pinjaman</a><a href="slip-gaji-saya.html" class="nav-item active"><span class="nav-icon">📄</span> Slip Gaji</a><a href="penggajian-saya.html" class="nav-item"><span class="nav-icon">💰</span> Data Penggajian</a><a href="pengaturan-akun.html" class="nav-item"><span class="nav-icon">⚙️</span> Pengaturan Akun</a></nav><div class="sidebar-footer"><a href="../login.html" class="nav-item" style="color:rgba(255,255,255,.6)"><span class="nav-icon">🚪</span> Logout</a></div></aside>`;
+
+document.getElementById('app').innerHTML = SK + `
+<div class="main-content">
+  ${renderHeader('Slip Gaji','Andi Pratama','Karyawan')}
+  <div class="page-content">
+    <div class="page-header">
+      <div><h1 class="page-title">Slip Gaji Saya</h1><p class="page-subtitle">Rincian penggajian bulan Mei 2025</p></div>
+      <div class="flex gap-2">
+        <select class="form-control" style="width:auto">
+          <option>Mei 2025</option><option>April 2025</option><option>Maret 2025</option>
+        </select>
+        <button class="btn btn-primary" onclick="window.print();showToast('Slip gaji dicetak','success')">🖨️ Cetak Slip</button>
+      </div>
+    </div>
+
+    <div class="slip-wrapper">
+      <div class="slip-header">
+        <div style="font-size:28px;margin-bottom:8px">💼</div>
+        <h2>SLIP GAJI KARYAWAN</h2>
+        <p>PT. Maju Bersama — Periode: Mei 2025</p>
+      </div>
+
+      <div class="slip-employee">
+        <div><div style="font-size:11px;color:var(--text-secondary)">Nama Karyawan</div><div style="font-weight:700;font-size:13px">Andi Pratama</div></div>
+        <div><div style="font-size:11px;color:var(--text-secondary)">NIK</div><div style="font-weight:700;font-size:13px">0012</div></div>
+        <div><div style="font-size:11px;color:var(--text-secondary)">Jabatan</div><div style="font-weight:700;font-size:13px">Manager</div></div>
+        <div><div style="font-size:11px;color:var(--text-secondary)">Departemen</div><div style="font-weight:700;font-size:13px">Manajemen</div></div>
+        <div><div style="font-size:11px;color:var(--text-secondary)">Tanggal Bayar</div><div style="font-weight:700;font-size:13px">25 Mei 2025</div></div>
+        <div><div style="font-size:11px;color:var(--text-secondary)">Rekening</div><div style="font-weight:700;font-size:13px">BCA •••• 4521</div></div>
+      </div>
+
+      <div class="slip-section-title">📥 Penghasilan</div>
+      <div class="slip-row"><span>Gaji Pokok</span><span>Rp 8.000.000</span></div>
+      <div class="slip-row"><span>Tunjangan Jabatan</span><span style="color:var(--accent-green)">+ Rp 750.000</span></div>
+      <div class="slip-row"><span>Tunjangan Transport</span><span style="color:var(--accent-green)">+ Rp 300.000</span></div>
+      <div class="slip-row"><span>Tunjangan Makan</span><span style="color:var(--accent-green)">+ Rp 150.000</span></div>
+      <div class="slip-row"><span>Upah Lembur (13.5 jam)</span><span style="color:var(--accent-green)">+ Rp 506.250</span></div>
+
+      <div class="slip-section-title">📤 Potongan</div>
+      <div class="slip-row"><span>BPJS Kesehatan</span><span style="color:var(--accent-red)">- Rp 160.000</span></div>
+      <div class="slip-row"><span>BPJS Ketenagakerjaan</span><span style="color:var(--accent-red)">- Rp 40.000</span></div>
+      <div class="slip-row"><span>PPh 21</span><span style="color:var(--accent-red)">- Rp 0</span></div>
+      <div class="slip-row"><span>Cicilan Pinjaman</span><span style="color:var(--accent-red)">- Rp 250.000</span></div>
+
+      <div class="slip-total">
+        <div class="label">Total Gaji Bersih</div>
+        <div class="amount">Rp 9.256.250</div>
+      </div>
+
+      <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border);text-align:center;font-size:11px;color:var(--text-secondary)">
+        Slip gaji ini dibuat secara otomatis oleh Sistem Penggajian PT. Maju Bersama.<br>
+        Jika ada pertanyaan hubungi HRD di hrd@majubersama.co.id
+      </div>
+    </div>
+  </div>
+</div>`;
+
+const ov=document.getElementById('sidebar-overlay');if(ov)ov.addEventListener('click',()=>{document.getElementById('sidebar').classList.remove('open');ov.classList.remove('show');});
+function showToast(msg,type='info'){const c=document.getElementById('toast-container');const t=document.createElement('div');t.className=`toast ${type}`;t.textContent=msg;c.appendChild(t);setTimeout(()=>t.remove(),3000);}
+</script>
+<script src="../js/main.js"></script>
+</body>
+</html>

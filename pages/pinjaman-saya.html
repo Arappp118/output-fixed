@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Data Pinjaman — Sistem Penggajian</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link rel="stylesheet" href="../css/components.css"/>
+</head>
+<body>
+<div class="app-wrapper" id="app"></div>
+<div class="toast-container" id="toast-container"></div>
+<script src="../js/layout.js"></script>
+<script>
+const SK=`<aside class="sidebar" id="sidebar"><div class="sidebar-brand"><div class="brand-icon">💼</div><div class="brand-text"><h2>Sistem Penggajian</h2><span>Karyawan</span></div></div><nav class="sidebar-nav"><a href="dashboard-karyawan.html" class="nav-item"><span class="nav-icon">🏠</span> Dashboard</a><a href="profil-saya.html" class="nav-item"><span class="nav-icon">👤</span> Profil Saya</a><a href="absensi-saya.html" class="nav-item"><span class="nav-icon">📋</span> Absensi Saya</a><a href="lembur-saya.html" class="nav-item"><span class="nav-icon">⏰</span> Lembur Saya</a><a href="pinjaman-saya.html" class="nav-item active"><span class="nav-icon">💳</span> Pinjaman</a><a href="slip-gaji-saya.html" class="nav-item"><span class="nav-icon">📄</span> Slip Gaji</a><a href="penggajian-saya.html" class="nav-item"><span class="nav-icon">💰</span> Data Penggajian</a><a href="pengaturan-akun.html" class="nav-item"><span class="nav-icon">⚙️</span> Pengaturan Akun</a></nav><div class="sidebar-footer"><a href="../login.html" class="nav-item" style="color:rgba(255,255,255,.6)"><span class="nav-icon">🚪</span> Logout</a></div></aside>`;
+
+document.getElementById('app').innerHTML = SK + `
+<div class="main-content">
+  ${renderHeader('Data Pinjaman','Andi Pratama','Karyawan')}
+  <div class="page-content">
+    <div class="page-header">
+      <div><h1 class="page-title">Data Pinjaman Saya</h1><p class="page-subtitle">Status & riwayat pinjaman karyawan</p></div>
+    </div>
+
+    <div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">
+      <div class="stat-card"><div class="stat-icon red">💳</div><div class="stat-info"><div class="stat-value" style="font-size:14px">Rp 5.000.000</div><div class="stat-label">Total Pinjaman</div></div></div>
+      <div class="stat-card"><div class="stat-icon orange">📆</div><div class="stat-info"><div class="stat-value" style="font-size:14px">Rp 2.500.000</div><div class="stat-label">Sisa Pinjaman</div></div></div>
+      <div class="stat-card"><div class="stat-icon green">✅</div><div class="stat-info"><div class="stat-value" style="font-size:14px">Rp 250.000</div><div class="stat-label">Cicilan/Bulan</div></div></div>
+    </div>
+
+    <div class="grid-2" style="align-items:start">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Pinjaman Aktif</span><span class="badge badge-green">Aktif</span></div>
+        <div class="card-body">
+          <div style="background:linear-gradient(135deg,#4F46E5,#7C3AED);border-radius:12px;padding:20px;color:#fff;margin-bottom:16px">
+            <div style="font-size:11px;opacity:.8;margin-bottom:4px">Sisa Pinjaman</div>
+            <div style="font-size:28px;font-weight:700">Rp 2.500.000</div>
+            <div style="font-size:11px;opacity:.7;margin-top:6px">dari total Rp 5.000.000</div>
+            <div style="margin-top:12px;background:rgba(255,255,255,.2);border-radius:6px;height:8px">
+              <div style="background:#fff;border-radius:6px;height:8px;width:50%"></div>
+            </div>
+            <div style="font-size:10px;opacity:.7;margin-top:4px">50% terlunasi</div>
+          </div>
+          <div class="profile-info-row"><span>No. Pinjaman</span><span style="font-weight:600">PIN-2024-0012</span></div>
+          <div class="profile-info-row"><span>Tanggal Pinjam</span><span>01 November 2024</span></div>
+          <div class="profile-info-row"><span>Jangka Waktu</span><span>20 Bulan</span></div>
+          <div class="profile-info-row"><span>Cicilan/Bulan</span><span style="font-weight:700;color:var(--accent-red)">Rp 250.000</span></div>
+          <div class="profile-info-row"><span>Sisa Cicilan</span><span style="font-weight:700">10 Bulan</span></div>
+          <div class="profile-info-row"><span>Lunas Perkiraan</span><span>Oktober 2025</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">Riwayat Pembayaran Cicilan</span></div>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Bulan</th><th>Jumlah</th><th>Status</th></tr></thead>
+            <tbody>
+              ${[
+                ['November 2024','Rp 250.000','Lunas'],
+                ['Desember 2024','Rp 250.000','Lunas'],
+                ['Januari 2025','Rp 250.000','Lunas'],
+                ['Februari 2025','Rp 250.000','Lunas'],
+                ['Maret 2025','Rp 250.000','Lunas'],
+                ['April 2025','Rp 250.000','Lunas'],
+                ['Mei 2025','Rp 250.000','Lunas'],
+                ['Juni 2025','Rp 250.000','Lunas'],
+                ['Juli 2025','Rp 250.000','Lunas'],
+                ['Agustus 2025','Rp 250.000','Lunas'],
+                ['September 2025','Rp 250.000','Belum'],
+                ['Oktober 2025','Rp 250.000','Belum'],
+              ].map(([bln,jml,st])=>`<tr>
+                <td>${bln}</td>
+                <td style="font-weight:600">${jml}</td>
+                <td>${st==='Lunas'?'<span class="badge badge-green">✅ Lunas</span>':'<span class="badge" style="background:#F3F4F6;color:#6B7280">⏳ Belum</span>'}</td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>`;
+
+const ov=document.getElementById('sidebar-overlay');if(ov)ov.addEventListener('click',()=>{document.getElementById('sidebar').classList.remove('open');ov.classList.remove('show');});
+</script>
+<script src="../js/main.js"></script>
+</body>
+</html>

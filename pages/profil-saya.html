@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Profil Saya — Sistem Penggajian</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <link rel="stylesheet" href="../css/components.css"/>
+</head>
+<body>
+<div class="app-wrapper" id="app"></div>
+<div class="toast-container" id="toast-container"></div>
+<script src="../js/layout.js"></script>
+<script>
+const SIDEBAR_K=`<aside class="sidebar" id="sidebar"><div class="sidebar-brand"><div class="brand-icon">💼</div><div class="brand-text"><h2>Sistem Penggajian</h2><span>Karyawan</span></div></div><nav class="sidebar-nav"><a href="dashboard-karyawan.html" class="nav-item"><span class="nav-icon">🏠</span> Dashboard</a><a href="profil-saya.html" class="nav-item active"><span class="nav-icon">👤</span> Profil Saya</a><a href="absensi-saya.html" class="nav-item"><span class="nav-icon">📋</span> Absensi Saya</a><a href="lembur-saya.html" class="nav-item"><span class="nav-icon">⏰</span> Lembur Saya</a><a href="pinjaman-saya.html" class="nav-item"><span class="nav-icon">💳</span> Pinjaman</a><a href="slip-gaji-saya.html" class="nav-item"><span class="nav-icon">📄</span> Slip Gaji</a><a href="penggajian-saya.html" class="nav-item"><span class="nav-icon">💰</span> Data Penggajian</a><a href="pengaturan-akun.html" class="nav-item"><span class="nav-icon">⚙️</span> Pengaturan Akun</a></nav><div class="sidebar-footer"><a href="../login.html" class="nav-item" style="color:rgba(255,255,255,.6)"><span class="nav-icon">🚪</span> Logout</a></div></aside>`;
+document.getElementById('app').innerHTML=SIDEBAR_K+`
+<div class="main-content">
+  ${renderHeader('Profil Saya','Andi Pratama','Karyawan')}
+  <div class="page-content">
+    <div class="page-header"><div><h1 class="page-title">Profil Saya</h1><p class="page-subtitle">Informasi data diri karyawan</p></div></div>
+    <div class="grid-2" style="align-items:start">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Foto Profil</span></div>
+        <div class="card-body" style="text-align:center">
+          <div class="profile-photo">AP</div>
+          <div style="font-size:16px;font-weight:700">Andi Pratama</div>
+          <div style="font-size:13px;color:var(--text-secondary)">Manager — Manajemen</div>
+          <button class="btn btn-secondary" style="margin-top:16px" onclick="showToast('Fitur upload foto segera hadir','info')">📷 Ubah Foto</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Informasi Pribadi</span></div>
+        <div class="card-body">
+          <div class="profile-info-row"><span>NIK</span><span>0012</span></div>
+          <div class="profile-info-row"><span>Nama Lengkap</span><span>Andi Pratama</span></div>
+          <div class="profile-info-row"><span>Tempat, Tanggal Lahir</span><span>Bandung, 12 Januari 1992</span></div>
+          <div class="profile-info-row"><span>Jenis Kelamin</span><span>Laki-laki</span></div>
+          <div class="profile-info-row"><span>Alamat</span><span>Jl. Merdeka No. 123, Bandung</span></div>
+          <div class="profile-info-row"><span>No. Telepon</span><span>0812-3456-7890</span></div>
+          <div class="profile-info-row"><span>Email</span><span>andi.pratama@email.com</span></div>
+          <div class="profile-info-row"><span>Jabatan</span><span>Manager</span></div>
+          <div class="profile-info-row"><span>Departemen</span><span>Manajemen</span></div>
+          <div class="profile-info-row"><span>Tanggal Bergabung</span><span>01 Januari 2020</span></div>
+          <button class="btn btn-primary" style="margin-top:16px" onclick="showToast('Profil diperbarui','success')">💾 Simpan Perubahan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>`;
+const ov=document.getElementById('sidebar-overlay');if(ov)ov.addEventListener('click',()=>{document.getElementById('sidebar').classList.remove('open');ov.classList.remove('show');});
+function showToast(msg,type='info'){const c=document.getElementById('toast-container');const t=document.createElement('div');t.className=`toast ${type}`;t.textContent=msg;c.appendChild(t);setTimeout(()=>t.remove(),3000);}
+</script>
+<script src="../js/main.js"></script>
+</body>
+</html>
